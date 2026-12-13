@@ -4,5 +4,7 @@
 
 - [制御モード5～8と4WS通信](control_modes.md)
 - [CM4共通状態パケット](cm4_status_packet.md)
+- [走行制御の実測と改良](motion_control.md)
+- [走行制御のパケット変更](motion_control_packets.md)
 
 実験記録と過去の計画は各実装リポジトリの作業ログ・履歴に置く。
