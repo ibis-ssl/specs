@@ -2,7 +2,7 @@
 
 この文書は未実装の設計案を扱う。[走行制御の実測と改良](motion_control.md)で示した変更に必要な、層間のパケットの配置を定義する。現在の仕様は[制御パケット](../common/control_packet.md)、[位置制御設定](../common/config_packet.md)、[フィードバックパケット](../common/feedback_packet.md)、[Orion の CAN](../common/orion_can.md)を参照する。
 
-配置と値はたたき台であり、実装と実機での確認を経て見直す。指令が途絶えたときの動作は、安全停止の変更になるので別の設計案で扱う。
+配置と値はたたき台であり、実装と実機での確認を経て見直す。
 
 ## 変更の一覧
 
@@ -210,7 +210,7 @@ CM4 の内部状態を crane と記録へ渡す。制御には使わない。[CM
 | 6 | `VisionStale` | crane が機体を最後に捉えてから 500 ms を超えた |
 | 7 | `InvalidCommand` | 目標位置か現在位置がありえない値 |
 
-現行の `PositionControllerReason` と同じ順である。値を足すときは末尾に足す。指令が途絶えたときの動作を変える別の設計案は、8 を足す。
+現行の `PositionControllerReason` と同じ順である。値を足すときは末尾に足す。
 
 ### flags の内容
 

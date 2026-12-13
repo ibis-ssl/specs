@@ -191,7 +191,7 @@ crane の ROS メッセージ（`crane_msgs/msg/RobotCommand.msg`）の制御モ
 | 素通し（mode ≠ 4、または `--passthrough`） | crane から届いた値をそのまま流す | crane の値が変化したとき |
 | 位置制御（mode 4） | **CM4 が採番する**（送信ごとに 0..200 を巡回） | `--tx-rate-hz` の時間ゲート |
 
-位置制御の経路では、CM4 が生きていれば crane が落ちていても `check_counter` は変化し続ける。したがって G474 の `connected_ai` は crane が生きていることを意味しない。crane が落ちたときの停止は CM4 側で行う（[停止判定](safety_stop.md)）。
+位置制御の経路では、CM4 が生きていれば crane が落ちていても `check_counter` は変化し続ける。したがって G474 の `connected_ai` は crane が生きていることを意味しない。crane が落ちたときは CM4 が停止を要求する（[停止判定](safety_stop.md)）。
 
 ## 未実装の拡張
 
