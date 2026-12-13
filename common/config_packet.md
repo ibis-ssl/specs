@@ -1,5 +1,7 @@
 # 位置制御設定パケット（UDP 12350）
 
+以下は稼働中のversion 2の契約である。[version 3の拡張仕様](motion_control_packets.md)は実装待ち。
+
 CM4 の位置制御ゲインを、crane から稼働中に変更するためのパケット。外部から設定できる項目と値の範囲をこの文書で定義する。制御則と既定値は[CM4位置制御](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/position_control.md)を参照する。CM4 を再起動する必要はない。
 
 これは CM4 が処理する設定で、Orion と Atlas の STM 側のハードウェアや車輪制御を指定するものではない。以下の G474 に関する実装説明は Orion を指す。
@@ -43,7 +45,7 @@ CM4 の位置制御ゲインを、crane から稼働中に変更するための�
 - 拒否したときは現在のゲインを保持する。
 
 > [!IMPORTANT]
-> サイズと version は完全一致で検査するので、**crane と CM4 は対応する版を同時に配ること。** `cm4_sim` を使う場合は Docker イメージのタグ（crane の `CM4_SIM_TAG`）も合わせて更新する（[シミュレーション](../pc/simulation.md#dockerイメージ)）。
+> サイズと version は完全一致で検査するので、crane の送信形式は受信側が対応済みの版に合わせる。 `cm4_sim` を使う場合は Docker イメージのタグ（crane の `CM4_SIM_TAG`）も合わせて更新する（[シミュレーション](../pc/simulation.md#dockerイメージ)）。
 
 ## 運用上の性質
 

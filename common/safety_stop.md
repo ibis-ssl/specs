@@ -1,26 +1,30 @@
 # 停止判定
 
-どこが落ちたら誰がどう止めるかを、各層にまたがって定義する。安全停止の閾値と機器間の意味はこの文書を正本とし、制御器内部の状態やテストは各repoで扱う。
+各層が停止を要求する条件と判定時刻を定義する。非常停止時の停止モードと減速方法は機体側のFWが決める。
 
-CM4 が送る停止コマンドの定義は Orion と Atlas で共通である。この文書の G474 の通信判定、走行停止条件、駆動出力が切れるまでの時間と惰走の説明は、Orion の `G474_Orion_main` で確認した実装に基づく。Atlas の通常走行の停止条件と応答時間は未定義である。
+Orion と Atlas は共通の停止要求 `STOP_EMERGENCY` を使う。G474 の通信判定と走行停止条件は Orion に適用する。Atlas の通常走行の停止条件と応答時間は未定義である。
 
 ## Atlasの極座標手動操作
 
-[PAD_POLAR](control_packet.md#atlasの極座標手動操作)は同じ入力元の停止付き指令で準備し、全輪停止、校正、操舵範囲、電源、帰還の条件を満たして開始する。駆動中の停止要求、入力元変更、SW7変更、物理ボタン操作、帰還・電源異常、Mainでの有効な指令の更新途絶100 msで駆動電流をゼロにして操舵を解放する。失効後は停止付きの準備からやり直す。非停止指令のカウンタは0～200を巡回し、直前の有効な手動指令からの進みが1～100のものを受理する。重複・逆順の非停止指令で保持期限を更新しない。
+[PAD_POLAR](control_packet.md#atlasの極座標手動操作)は同じ入力元の停止付き指令で準備し、全輪停止、校正、操舵範囲、電源、帰還の条件を満たして開始する。駆動中の停止要求、入力元変更、SW7変更、物理ボタン操作、帰還・電源異常、Mainでの有効な指令の更新途絶100 msでMainが停止を要求する。非停止指令のカウンタは0～200を巡回し、直前の有効な手動指令からの進みが1～100のものを受理する。重複・逆順の非停止指令で保持期限を更新しない。
 
 ## Atlasの操舵初期校正
 
-[STEER_INIT](control_packet.md#atlasの操舵初期校正)はMainで監視する。要求解除、非常停止、UART入力の失効（最終受理から250 ms）、RTTへの入力切替、物理ボタン操作、SW7変更、電源・帰還異常で中止する。連続する同一カウンタの校正要求は期限を更新しない。校正時間の上限は30秒。完了・中止・開始拒否後は、UARTでbit 4が0の指令を確認してから次の立ち上がりを受け付ける。通信途絶は解除操作として扱わない。
+[STEER_INIT](control_packet.md#atlasの操舵初期校正)はMainが監視する。初期校正の動作条件は[MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/atlas_bringup.md)と[ステアFW](https://github.com/ibis-ssl/4WS_G474_Controller/blob/dev/dual_board/doc/can_protocol.md)で管理する。
+
+## Atlasのステア基板
+
+ステア基板はFAULTをMCUリセットまで保持する。
 
 ## 何が落ちたら誰が止めるか
 
-| 何が落ちたか | 止めるのは誰か | 時間の目安 | 止まり方 |
-|---|---|---|---|
-| crane（無線断・プロセス死）、mode 4 の位置制御中 | CM4 が `STOP_EMERGENCY` を立てる | 約 104 ms | 惰走 |
-| crane、mode 3 の素通し中 | G474 の AI 接続タイムアウト（CM4 の送信が止まり `check_counter` が凍るため） | 250 ms | 惰走（`stop_emergency` と停止要求） |
-| CM4（`ai_cmd_v2.out` の停止、UART 断） | G474 の AI 接続タイムアウト（`check_counter` が凍るため） | 250 ms | 惰走（`stop_emergency` と停止要求） |
-| G474 feedback（mode 4 の位置制御中） | CM4（`FeedbackStale`） | `--feedback-timeout-ms`（既定 100 ms） | 惰走 |
-| ビジョン喪失 | CM4（mode 4 の場合）と G474 の両方 | 即時 / 500 ms 超 | 惰走 |
+| 何が落ちたか | 停止を判定する主体 | 判定・伝達時間の目安 |
+|---|---|---|
+| crane（無線断・プロセス停止）、mode 4 の位置制御中 | CM4 が `STOP_EMERGENCY` を立てる | G474 の判定まで約 104 ms |
+| crane、mode 3 の素通し中 | G474 の AI 接続タイムアウト | 250 ms |
+| CM4（`ai_cmd_v2.out` の停止、UART 断） | G474 の AI 接続タイムアウト | 250 ms |
+| G474 feedback（mode 4 の位置制御中） | CM4（`FeedbackStale`） | `--feedback-timeout-ms`（既定 100 ms） |
+| ビジョン喪失 | CM4（mode 4 の場合）と G474 の両方 | 即時 / 500 ms 超 |
 
 素通し経路でも位置制御経路でも、crane に届く無線が劣化すると、まず `elapsed_time_ms_since_last_vision` の条件が成立する。
 
@@ -38,7 +42,7 @@ CM4 が送る停止コマンドの定義は Orion と Atlas で共通である�
 
 ## G474 の走行停止条件
 
-`MAIN_MODE_FULL_AI_CONTROL` では、`Core/Src/state_func.c` の `maintaskRun()` で次のどれかが成り立つと、`omniStopAll()` で 4 輪の出力を 0 にする。
+G474 は `MAIN_MODE_FULL_AI_CONTROL` で次のいずれかが成立すると走行停止を要求する。
 
 ```c
 sys->stop_flag || ai_cmd->stop_emergency || !ai_cmd->is_vision_available
@@ -76,9 +80,9 @@ crane が見失っている間の `target_global_pos` は「見えていない�
 
 crane は `elapsed_time_ms_since_last_vision` を 0〜65535 に飽和させてから入れ、world model からロボットを引けない例外時には 65535 を入れる（fail-closed）。それでも、`is_vision_available` が主な防壁で、`VisionStale` は無線劣化を早く捉える補助として両方を見る。
 
-## crane が落ちてから車輪の駆動力が切れるまで
+## Orionのmode 4で指令が途絶えてからMainが停止要求を判定するまで
 
-mode 4 の位置制御経路では、crane が沈黙しても CM4 は `check_counter` を進めながら送信を続ける（停止中も `--tx-rate-hz` で送る）。したがって G474 の `connected_ai` は真のままで、車輪が止まる理由は CM4 が立てた `STOP_EMERGENCY` である。250 ms の AI 接続タイムアウトはこの経路では効かない。
+mode 4 の位置制御経路では、crane が沈黙しても CM4 は `check_counter` を進めながら送信を続ける（停止中も `--tx-rate-hz` で送る）。したがって G474 の `connected_ai` は真のままで、G474 は CM4 が立てた `STOP_EMERGENCY` で停止を判定する。250 ms の AI 接続タイムアウトはこの経路では効かない。
 
 `--command-timeout-ms`（既定 100 ms）に次が加わる。
 
@@ -88,23 +92,8 @@ mode 4 の位置制御経路では、crane が沈黙しても CM4 は `check_cou
 | UART 72 バイト @ 1 Mbps | 0.72 ms |
 | G474 のメインループ 500 Hz | 最大 2 ms |
 
-**合計でおよそ 104 ms**。停止指令は `--tx-rate-hz` のゲートを待たない（停止理由が変わった周期は、レートに関係なくすぐ送る）。実機で測るときは「100 ms ちょうど」ではなく、この予算と照らし合わせる。
+**合計で約 104 ms**。停止理由が変わった周期は `--tx-rate-hz` のゲートを待たずに停止指令を送る。この時間に機体が静止するまでの時間は含まない。
 
 `--passthrough` では `check_counter` が crane から来た値なので、crane が落ちると G474 の 250 ms 判定で止まる。
-
-## 104 ms は「駆動力が切れるまで」で、「止まるまで」ではない
-
-**安全停止では実機も惰走する。** G474 の停止分岐は `omniStopAll()` を呼び、4 輪のモータ出力を 0 にする。Main からモータ基板へ送る停止指令にはブレーキフラグがない。出力 0 で空転するか短絡制動になるかはモータ基板のファームウェアが決めるので、Main 側からは確定できない（実機で測る項目）。
-
-同じ「止まれ」でも 2 通りある。
-
-| CM4 が送るもの | G474 が通る経路 | 挙動 |
-|---|---|---|
-| mode 3 で `r = 0`、`STOP_EMERGENCY` なし | `speedControl` → `omniMoveIndiv` | 車輪の制御が効く（能動制動） |
-| `STOP_EMERGENCY` あり | `omniStopAll` | 駆動力ゼロ（惰走） |
-
-CM4 の安全停止はすべて `STOP_EMERGENCY` を立てるので、crane 断・feedback 断・ビジョン断はすべて下の段（惰走）になる。約 104 ms で駆動力が切れ、そこからは慣性で転がる。惰走距離と能動制動時の距離の関係は機体と条件ごとに実測する。
-
-実機で「crane を止めてから車輪が止まるまで」を測るときは、**駆動力が切れる時刻（約 104 ms、予算と照らし合わせる対象）と、機体が静止する時刻（惰走距離のぶん後）**を分けて記録する。測るときはロボットが壁や他の機体に当たらない向きにし、開始速度が実際に出ていることを確かめる。塞がれた向きでも「それらしい」値が出るので、数値だけでは異常と分からない。
 
 シミュレータとの違いは [シミュレーション](../pc/simulation.md#実機との停止動作の差) を参照。

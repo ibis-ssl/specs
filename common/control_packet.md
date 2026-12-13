@@ -38,7 +38,7 @@ byte 1..64: RobotCommandSerializedV2（64 バイト）
 
 ## RobotCommandSerializedV2（64 バイト）
 
-64 バイト固定長。使っているのは byte 0..37 で、38..63 は未使用。
+64 バイト固定長。mode 3・4 の基本指令は byte 0..37 を使う。拡張領域の解釈は [FLAGS](#flags) と入力モードで決める。
 
 | offset | 名前 | 符号化 | 意味 |
 |---|---|---|---|
@@ -74,19 +74,26 @@ crane は mode 3 で送るときも `TARGET_GLOBAL_POS` に現在位置を、`TE
 | `3` | `STOP_EMERGENCY` | 停止指令。パケット内のほかのどの指令よりも優先して走行出力を止める |
 | `4` | `STEER_INIT` | Atlas の操舵初期校正要求。対応する Mode 3 でのみ使用する |
 | `5` | `PAD_POLAR` | Atlas のネットワーク手動操作。Mode 3 のみ |
-| `6..7` | — | 未使用（常に 0） |
+| `6` | `PATH_VALID` | mode 4 だけで使用する。1 のとき指令本体の byte 38..60 が経路を表す |
+| `7` | `SEQUENCE_VALID` | 1 のとき指令本体の byte 61..62 が機体別の送信連番を表す（uint16、上位バイト先行） |
+
+bit 6・7 は crane → SBC の拡張用に割り当てる。両者は独立で、0 の項目は拡張として読まない。`STEER_INIT` と `PAD_POLAR` では両方とも 0 とする。連番は `CHECK_COUNTER` と別に扱う。[経路と連番の配置](motion_control_packets.md#制御パケット)を参照。
+
+拡張対応の SBC は Main へ渡す前に bit 6・7 をクリアする。入力が mode 4 で bit 6 が立っていた場合だけ経路領域を、bit 7 が立っていた場合だけ連番領域をゼロにする。別モードで bit 6 が立っていても、そのモードの指令値を消さない。
+
+**実装待ち。** 送信先の SBC が拡張に対応するまでは bit 6・7 を 0 にする。現行の Atlas Main はいずれかが 1 のフレームを拒否する。
 
 ### Atlasの極座標手動操作
 
 対応する4WS MainのJ13 UARTで、SW7が0～2のときだけ使用する。GUIはMode 3を50 Hzで送り、停止付きの準備指令から操作に移る。FLAGSはPAD_POLARと任意のVision有効bit、停止時のSTOP_EMERGENCYに限定する。校正要求とは排他で、キックとドリブルは0。通常のAI指令ではPAD_POLARを0とし、位置制御経路でMode 3を生成するときもクリアする。
 
-速度は0～並進速度上限、方向は±π rad。速度上限0.01～5 m/s、加速度上限0.1～20 m/s²、角速度上限0.1～10 rad/sを既存フィールドで指定する。駆動許可時の機体前方を床座標の+X、左を+Yとし、目標方位は反時計回りを正とする。方位の推定には車輪帰還を使う。停止・再許可の条件は[停止判定](safety_stop.md#atlasの極座標手動操作)を参照。
+速度は0～並進速度上限、方向は±π rad。速度上限0.01～5 m/s、加速度上限0.1～20 m/s²、角速度上限0.1～10 rad/sを既存フィールドで指定する。駆動許可時の機体前方を床座標の+X、左を+Yとし、目標方位は反時計回りを正とする。方位の推定には車輪帰還を使う。停止条件は[停止判定](safety_stop.md#atlasの極座標手動操作)を参照。
 
 ### Atlasの操舵初期校正
 
 対応する4WS MainのJ13 UART入力専用とする。送信側は機体別UDPのMode 3でFLAGSを `0x10`、速度を0（`0x7FFF`）、キックとドリブルを0とし、CHECK_COUNTERを更新しながら送る。UDP上はbyte 23、指令本体ではbyte 22のbit 4。Orion、位置制御から生成する指令、通常走行ではこのbitを0にする。CM4はMode 3をそのまま中継する。
 
-Mainは有効な要求の立ち上がりで全4軸の校正を一度だけ開始する。要求中は校正を継続し、完了後に保持しても再開始しない。解除時はbit 4を下げ、停止付きの速度ゼロ指令を送る。非常停止を優先する。[中止と再開の条件](safety_stop.md#atlasの操舵初期校正)も参照。共通feedbackのCHECK_COUNTERは指令受理の反映であり、校正の開始・完了を示さない。
+解除時はbit 4を下げ、停止付きの速度ゼロ指令を送る。非常停止を優先する。共通feedbackのCHECK_COUNTERは指令受理の反映であり、校正の開始・完了を示さない。[校正の担当](safety_stop.md#atlasの操舵初期校正)も参照。
 
 ### スケーリング
 
@@ -184,8 +191,8 @@ crane の ROS メッセージ（`crane_msgs/msg/RobotCommand.msg`）の制御モ
 | 素通し（mode ≠ 4、または `--passthrough`） | crane から届いた値をそのまま流す | crane の値が変化したとき |
 | 位置制御（mode 4） | **CM4 が採番する**（送信ごとに 0..200 を巡回） | `--tx-rate-hz` の時間ゲート |
 
-位置制御の経路では、CM4 が生きていれば crane が落ちていても `check_counter` は変化し続ける。したがって G474 の `connected_ai` は crane が生きていることを意味しない。crane が落ちたときの停止は CM4 側で行う（[停止判定](safety_stop.md)）。
+位置制御の経路では、CM4 が生きていれば crane が落ちていても `check_counter` は変化し続ける。したがって G474 の `connected_ai` は crane が生きていることを意味しない。crane が落ちたときは CM4 が停止を要求する（[停止判定](safety_stop.md)）。
 
-## 未実装の拡張
+## 拡張モードの適用範囲
 
-mode 5～8の配置、4WSへのSPI転送、ボール基準制御は[設計案](../proposals/control_modes.md)に分離する。現行のCM4が位置制御として処理するのはmode 4で、OrionMainへmode 3を生成する。未対応モードの拒否・安全停止は実装済みの保証ではない。
+[mode 5～8の配置](control_modes.md)を定義する。SPI転送とボール基準制御の処理は[検討中](../proposals/control_modes.md)。現行のCM4が位置制御として処理するのはmode 4で、OrionMainへmode 3を生成する。未対応モードの拒否・安全停止は実装済みの保証ではない。
