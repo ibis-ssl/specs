@@ -89,7 +89,7 @@ byte 3 は指令の `check_counter` の反射です。mode 4 の位置制御経�
 | `108..111` | `temp_steering_motor[4]` | 各1バイト、ステアモーター温度 [°C] |
 
 `steering_angle[0..3]`は輪番号順に各2バイトを上位バイトから格納します。
-符号化範囲は±10π radで、[mode 5の設計案](../proposals/control_modes.md)の操舵角と同じ2バイト表現です。
+符号化範囲は±10π radで、[mode 5](control_modes.md)の操舵角と同じ2バイト表現です。
 `temp_steering_motor[0..3]`の輪番号も操舵角と対応させます。
 OrionMainはステアを搭載しないため、各角度を0 radの符号化値`0x7FFF`、各ステアモーター温度を0として送ります。
 
@@ -107,6 +107,22 @@ FW更新ゲートウェイ動作中は通常のfeedback送信を停止します�
 
 CM4のローカルカメラ情報は、このfeedbackパケットとは別の経路で受けます。形式は[CM4カメラ実装](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/camera.md)を参照してください。
 
+
+## Atlasの帰還値
+
+同期値が `AB EB` の場合に適用する。車輪別の配列は[Atlasの車輪番号と座標系](atlas_can.md#aiとsbcで使う車輪番号と座標系)に従う。
+
+| 項目 | J13で受け取る値と判定 |
+|---|---|
+| `check_counter` | Mainで最後に受理されたJ13指令の番号。校正完了や駆動許可を示さない |
+| `current_error_id`、`current_error_value` | 電源基板の異常情報。IDが0でも機体全体の正常や駆動許可は保証されない |
+| `motor_feedback_0`～`motor_feedback_3` | 符号付きローター回転数。未取得・期限切れはNaN |
+| `steering_angle` | 実操舵角。角度または校正情報が無効な軸は `0xFFFF`。4軸すべて有効でも駆動許可を示さない |
+| `motor_current_x10`、`temp_motor` | 現行のAtlasでは未取得のため0が格納される。AIとPCは欠測として扱う |
+| `temp_steering_motor` | 有効な正の温度が得られない場合も0が格納される。0から実測温度を判断しない |
+| IMUのyaw、推定位置、オドメトリ速度 | 現行のAtlasではNaN。位置制御には使わない |
+
+現行の帰還にはMainの駆動許可状態が含まれない。通信の成立、指令の受理、駆動の許可は区別する。
 
 ## 受信側の契約
 

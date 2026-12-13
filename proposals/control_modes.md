@@ -22,12 +22,12 @@ SPIのmode、クロック、CS配線、転送周期、全二重転送の手順�
 
 以下の機器間で共有する未決事項は、この設計案で管理する。4WS Mainのピン・周辺機能の現在設定、実装制約、実機結果は[FW実装文書](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/overview.md)で管理する。
 
-- 輪番号と配置、駆動・操舵の正方向、機構上の許容範囲。
+- Orionのmode 6での車輪番号と正回転方向。Atlasのmode 5は[車輪番号と座標系](../common/atlas_can.md#aiとsbcで使う車輪番号と座標系)に従う。
 - カメラ較正、画像から距離への変換、ボール速度推定と観測の信頼度。
 - モード切替時の制御状態と、指令・feedback・カメラ断の停止条件。
 - SPIの通信条件、フレーム境界、全二重転送と再同期。
 - crane、CM4、Main、シミュレータを揃えて配布する検証手順。
 - CM4とMain、アクチュエーター基板間の制御分担と、指令更新・帰還・制御の各周期。Main内のタイマー設定だけで機器間の周期契約を確定しない。
 - 通常操作とボタンによる出力デバッグのモード選択・遷移、指令の優先順位、出力上限・継続条件、切替・停止後の復帰条件。
-- 4WSの駆動/操舵に対するMainの制御責務と、上位の輪番号の意味。CANノード・バス・ID・物理軸割当は[MainFWの接続設計](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/design/atlas_can.md)で確定し、既存Orion/電源の契約を変更しない。
-- 共通feedbackの各項目の取得元、機体軸・原点、校正、有効性・鮮度、未取得時の扱い。配置が共通でも、値の生成と停止判断の実装は別途必要である。
+- 4WSの通常AI走行でMainが担当する駆動・操舵の制御範囲。CANノード・バス・ID・物理軸割当は[MainFWの接続設計](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/design/atlas_can.md)で確定し、既存Orion/電源の契約を変更しない。
+- [Atlasの帰還値](../common/feedback_packet.md#atlasの帰還値)で未取得の項目を有効化するときの判定条件。配置が共通でも、値の生成と停止判断の実装は別途必要である。
