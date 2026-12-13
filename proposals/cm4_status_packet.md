@@ -4,27 +4,27 @@
 
 craneが制御に使う位置・グローバル速度・ボール検出・yawと、監視に使う温度・電圧・電流・エラーを、CM4が固定の形式に変換して送る。Mainの共通feedback packetを変更しても、craneとメインPCはその配置を解釈しない。変換はCM4に閉じ込める。
 
-この文書は**仮仕様**であり、共通パケット生成・crane側の受信・メインPCの共通監視ツール・4WS Mainの生データ配信は未実装。両機種のMain→CM4の仕様は[フィードバックパケット](../common/feedback_packet.md)、CM4→Mainの仕様は[制御パケット](../common/control_packet.md)に記す。
+この文書は**仮仕様**であり、共通パケット生成・crane側の受信・メインPCの共通監視ツールは未実装。両機種のMain→CM4の仕様は[フィードバックパケット](../common/feedback_packet.md)、CM4→Mainの仕様は[制御パケット](../common/control_packet.md)に記す。
 
 ## 送信データのブロック図
 
 ```mermaid
 flowchart LR
     orion_main["OrionMain<br/>UARTフィードバック"]
-    ws["4WS Main<br/>SPI feedback packet（予定）"]
+    ws["4WS Main<br/>J13 UART feedback"]
 
     subgraph cm4["CM4"]
         hw["機体設定<br/>ローカルカメラ搭載有無"]
         orion_adapter["UART受信（OrionMain）"]
-        ws_adapter["SPI受信（4WS、予定）"]
+        ws_adapter["UART受信（4WS）"]
         decode["共通feedbackデコーダ<br/>128B・同期・CRCを検証"]
-        raw_type["UDP転送コピー<br/>4WSのみbyte 1を0xEBに変更"]
+        raw_type["機種別同期値を維持"]
         common["共通状態<br/>位置・グローバル速度・yaw・ボールセンサ・status<br/>値の単位を統一"]
         serialize["共通パケット生成<br/>version 1 / 55B<br/>機体タイプ・ハードウェア仕様フラグを付与"]
         multicast["機体別UDP multicast<br/>224.5.20.(100+N):50200+N"]
         raw_multicast["生フィードバック multicast<br/>224.5.20.(100+N):50100+N"]
         orion_adapter --> decode
-        ws_adapter -.-> decode
+        ws_adapter --> decode
         decode --> common
         decode --> raw_type --> raw_multicast
         common --> serialize
@@ -33,7 +33,7 @@ flowchart LR
     end
 
     orion_main --> orion_adapter
-    ws -.-> ws_adapter
+    ws --> ws_adapter
     multicast --> crane["crane受信器<br/>位置・グローバル速度・yaw・ボール検出を制御へ<br/>statusを監視へ"]
     multicast --> pc["メインPCの共通監視ツール<br/>共通statusを表示・記録"]
     raw_multicast --> debug["Orion/4WS両対応デバッグツール<br/>同期値で機体を判別し共通配置を解析"]
@@ -49,11 +49,11 @@ OrionMainのUARTは現在の受信処理1か所で読み、検証後に診断配
 | --- | --- | --- | --- |
 | 共通状態（55バイト） | `224.5.20.(100+N):50200+N` | crane、Orion/4WS共通のメインPC監視ツール | 未実装。機体側の変更はCM4の変換で吸収し、共通形式を安定させる |
 | OrionMainの生フィードバック | `224.5.20.(100+N):50100+N` | 両対応デバッグツール | 配信あり。UDP同期値は`0xAB 0xEA` |
-| 4WS Mainの生フィードバック | `224.5.20.(100+N):50100+N` | 両対応デバッグツール | 配信は未実装。UDP転送コピーの同期値は`0xAB 0xEB` |
+| 4WS Mainの生フィードバック | `224.5.20.(100+N):50100+N` | 両対応デバッグツール | UDP同期値は`0xAB 0xEB` |
 
-1台のCM4に接続するMainは設定で1種類に確定するため、生フィードバックは機体タイプごとにポートを増やさない。Main→CM4はどちらも[共通の128バイトfeedback packet](../common/feedback_packet.md)で同期値は`0xAB 0xEA`。CM4は長さ・同期・CRCを検証して共通状態への変換と生データ配信へ分岐する。OrionMainはフレームをそのまま配信する。4WSではUDP転送コピーのbyte 1だけを`0xEB`に変え、デバッグツールが機体を判別できるようにする。CRC対象はbyte 3..127なので再計算は不要である。
+Mainが設定する[共通フィードバックの同期値](../common/feedback_packet.md#ヘッダ)で機種を判別する。CM4は長さ・同期・CRCを検証し、共通状態への変換と生データの無変更転送へ分岐する。
 
-メインPCの共通監視ツールは生フィードバックを購読しない。`robot-feedback-receiver`と`robot-feedback-viewer`はOrionMainと4WS Mainの生データを扱うデバッグツールであり、機体タイプを判別した後は共通のfeedback配置を使う。4WS MainのSPI通信とCM4からの配信は未実装である。共通状態パケット自体の意味を変える場合だけ、`version`を更新して共通監視ツールとcraneの受信処理を揃える。
+メインPCの共通監視ツールは生フィードバックを購読しない。`robot-feedback-receiver`と`robot-feedback-viewer`はOrionMainと4WS Mainの生データを扱うデバッグツールであり、機体タイプを判別した後は共通のfeedback配置を使う。4WS MainのSPI通信は未実装である。共通状態パケット自体の意味を変える場合だけ、`version`を更新して共通監視ツールとcraneの受信処理を揃える。
 
 ## 通信と受信規則
 
@@ -92,7 +92,7 @@ UDPペイロードは55バイト固定。整数はlittle-endian、浮動小数�
 | 51..54 | `drive_motor_current[4]` | `uint8`×4、0.1 A/LSB |
 
 `version`はポートによるパケット種別の識別とは別に、同じポートで受けた共通パケットの配置を判定するために残す。配置や意味を変える場合は値を更新し、未対応の受信側は破棄する。
-`machine_type`は機体番号とは独立した駆動機構の種類を表す。CM4の機体設定から決定し、OrionMain接続機は`OrionMain=1`、4WS Main接続機は`4WS=2`を送る。未定義の値は受信側で破棄する。
+`machine_type`は機体番号とは独立した駆動機構の種類を表す。検証済みのMainの同期値から決定し、OrionMain接続機は`OrionMain=1`、4WS Main接続機は`4WS=2`を送る。未定義の値は受信側で破棄する。
 `hardware_flags`はbit 0のみ定義する。`1`はCM4にローカルカメラを搭載、`0`は非搭載を表す。送信側はbit 1..7を0にし、受信側はこれらのビットを無視する。搭載機でカメラが停止・故障していてもbit 0は1のままとする。
 
 Orionにステアモーターがない場合は`steering_motor_temp[4]`を0にする。エラー情報の意味は共通のエラーID定義ができるまでは機体依存とし、craneは0/非0と表示用の数値として扱う。

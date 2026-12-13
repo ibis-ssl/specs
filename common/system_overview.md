@@ -16,7 +16,7 @@ CM4 は mode 4 の位置指令を受けると位置制御ループを閉じ、mo
 | 機種 | 物理通信 | 状況・参照先 |
 |---|---|---|
 | Orion | UART | 現行実装。[CM4 通信の設定と受信・送信処理](../stm/orion_board_spec.md#cm4-との通信) |
-| Atlas | SPI | 採用予定。詳細は下記の記載範囲を参照 |
+| Atlas | J13 UART | [機種別同期値の帰還](feedback_packet.md#ヘッダ)に対応。SPIは設計案 |
 
 OrionのUART指令は[CM4→Mainパケット](control_packet.md#cm4main-パケット72-バイト)に従う。4WSのSPI転送単位は[設計案](../proposals/control_modes.md)で扱う。Atlas の SPI の転送手順はこの文書群には未記載であり、現行の Orion 用 UART ブリッジの対応範囲とは区別する。
 
