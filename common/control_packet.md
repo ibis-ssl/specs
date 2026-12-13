@@ -77,7 +77,7 @@ crane は mode 3 で送るときも `TARGET_GLOBAL_POS` に現在位置を、`TE
 | `6` | `PATH_VALID` | mode 4 だけで使用する。1 のとき指令本体の byte 38..60 が経路を表す |
 | `7` | `SEQUENCE_VALID` | 1 のとき指令本体の byte 61..62 が機体別の送信連番を表す（uint16、上位バイト先行） |
 
-bit 6・7 は crane → SBC の拡張用に割り当てる。両者は独立で、0 の項目は拡張として読まない。`STEER_INIT` と `PAD_POLAR` では両方とも 0 とする。連番は `CHECK_COUNTER` と別に扱う。[経路と連番の詳細案](../proposals/motion_control_packets.md#制御パケット)を参照。
+bit 6・7 は crane → SBC の拡張用に割り当てる。両者は独立で、0 の項目は拡張として読まない。`STEER_INIT` と `PAD_POLAR` では両方とも 0 とする。連番は `CHECK_COUNTER` と別に扱う。[経路と連番の配置](motion_control_packets.md#制御パケット)を参照。
 
 拡張対応の SBC は Main へ渡す前に bit 6・7 をクリアする。入力が mode 4 で bit 6 が立っていた場合だけ経路領域を、bit 7 が立っていた場合だけ連番領域をゼロにする。別モードで bit 6 が立っていても、そのモードの指令値を消さない。
 
@@ -193,6 +193,6 @@ crane の ROS メッセージ（`crane_msgs/msg/RobotCommand.msg`）の制御モ
 
 位置制御の経路では、CM4 が生きていれば crane が落ちていても `check_counter` は変化し続ける。したがって G474 の `connected_ai` は crane が生きていることを意味しない。crane が落ちたときは CM4 が停止を要求する（[停止判定](safety_stop.md)）。
 
-## 未実装の拡張
+## 拡張モードの適用範囲
 
-mode 5～8の配置、4WSへのSPI転送、ボール基準制御は[設計案](../proposals/control_modes.md)に分離する。現行のCM4が位置制御として処理するのはmode 4で、OrionMainへmode 3を生成する。未対応モードの拒否・安全停止は実装済みの保証ではない。
+[mode 5～8の配置](control_modes.md)を定義する。SPI転送とボール基準制御の処理は[検討中](../proposals/control_modes.md)。現行のCM4が位置制御として処理するのはmode 4で、OrionMainへmode 3を生成する。未対応モードの拒否・安全停止は実装済みの保証ではない。

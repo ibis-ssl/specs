@@ -12,12 +12,16 @@ AI（crane）・CM4・Main・PC・シミュレータにまたがる通信契約�
 | [Main共通feedback](common/feedback_packet.md) | Main→CM4→PCの配置・CRC・同期・単位 |
 | [停止判定](common/safety_stop.md) | 各層の停止責務・タイムアウトと停止の意味 |
 | [Orion CAN](common/orion_can.md) | MainとCANノードの通信・ID・バス割当 |
-| [Atlasの責務・互換設計](proposals/atlas_can.md) | Main・ステア・電源の役割、校正情報の提供、安全・互換性。CAN詳細はMainFWへ参照 |
+| [Atlasの責務・互換設計](common/atlas_can.md) | Main・ステア・電源の役割、校正情報の提供、安全・互換性。CAN詳細はMainFWへ参照 |
+| [走行制御の分担](common/motion_control.md) | Orionの基本経路と経路追従の責務 |
+| [走行制御の拡張パケット](common/motion_control_packets.md) | 実装待ち。送信連番、経路、設定v3、診断の配置 |
+| [拡張制御モード](common/control_modes.md) | mode 5～8の配置。走行は未対応 |
+| [共通状態パケット](common/cm4_status_packet.md) | 実装待ち。SBCからAI・監視PCへの変換済み帰還 |
 | [MCU更新](common/firmware_update.md) | CM4・Main・CANノード間の更新契約と給電条件 |
 | [AI連携](pc/crane_integration.md) | 送受信側の適合条件と対応版の確認 |
 | [シミュレーション連携](pc/simulation.md) | crane・CM4相当・simulator-cli間の接続契約 |
 
-Orionは4輪オムニ機体で、OrionMain（STM32G474）とのUART経路を現行対象とする。4WSのSPI・各輪制御・ボール基準制御と共通状態パケットは[未実装の設計案](proposals/README.md)に分離する。Atlasの記載範囲は[システム構成](common/system_overview.md#atlasの記載範囲)に示し、未照合の4WS実装への対応保証として扱わない。
+OrionはCM4とOrionMainのUART、AtlasはSBCと4WS MainのJ13 UARTを使用する。正式仕様のうち「実装待ち」は対応版の確認前に有効にしない。未確定の方式や数値は[検討事項](proposals/README.md)に置く。
 
 ## 実装文書への入口
 
@@ -25,8 +29,8 @@ Orionは4輪オムニ機体で、OrionMain（STM32G474）とのUART経路を現�
 |---|---|
 | [Orion_CM4](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/overview.md) | CM4のプロセス・制御計算・カメラ・ビルド・設定・ホストツール・フリート管理 |
 | [G474_Orion_main](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/overview.md) | Main内の制御演算・起動処理・ビルド・書込み・診断 |
-| [4WS_MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/overview.md) | 4WS Mainの実装状況・CAN互換範囲・内部ドライバ・検証結果。SPIと機体制御は未実装 |
-| [4WS_G474_Controller](https://github.com/ibis-ssl/4WS_G474_Controller/blob/main/doc/overview.md) | DualDCMotorDriver_V4の2ステアFW・設定保持・診断・検証。Atlas新CAN設計への移行は未完了 |
+| [4WS_MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/overview.md) | 4WS Mainの実装状況・CAN互換範囲・内部ドライバ・検証結果。J13で手動操作・初期校正に対応 |
+| [4WS_G474_Controller](https://github.com/ibis-ssl/4WS_G474_Controller/blob/dev/dual_board/doc/overview.md) | DualDCMotorDriver_V4の2ステアFW・設定保持・診断・検証。2軸版はdev/dual_board |
 | [crane](https://github.com/ibis-ssl/crane) | AI内の送受信実装・ROS設定・起動 |
 | framework | simulator-cliの実装・物理モデル・起動方法は担当repoで管理 |
 
@@ -51,7 +55,7 @@ Orionは4輪オムニ機体で、OrionMain（STM32G474）とのUART経路を現�
 2. specsから各repoへのリンクは、実装・操作の詳細、または担当repoが所有する接続仕様へ進む入口とする。各repoの全文やCAN定義表をspecsへ複製しない。
 3. 共通インターフェイスを変更するときは、specsの作業ブランチで契約を更新し、関係repoの実装・文書・結合確認を揃える。
 4. モジュール内部だけの変更は担当repoで完結させる。共通契約への影響がある場合だけspecsを更新する。
-5. 現行仕様には現在の契約だけを書く。未実装案は`proposals/`、変更経緯・実機計測・過去の調査資料は各repoの作業ログ・履歴へ置く。
+5. 正式仕様には合意した契約を置き、実装待ちの範囲を明記する。未確定の案は`proposals/`、変更経緯・実機計測・過去の調査資料は各repoの作業ログ・履歴へ置く。
 6. 日本語・UTF-8で記載する。コードの参照はファイル名・シンボル名で示す。外部repoの適合や配備済み状態を、未確認のまま断定しない。
 
 ## 参照方向
@@ -68,7 +72,7 @@ specsの目次・関連仕様本文 → 各実装repoの詳細・操作
 | 内容 | 本文を置く場所 | 実装repoに残す内容 |
 |---|---|---|
 | 機器の役割、上位指令・帰還の意味/単位/座標系、停止責務、更新・互換性のシステム契約 | specsの`common/`と機種別対外仕様 | 対応API、実装済み範囲、非互換点、検証結果 |
-| 未実装の上位通信・制御分担・停止責務・モード切替の案と未決事項 | specsの`proposals/` | 未実装という状態、実装上の障害、設計案へのリンク |
+| 検討中の上位通信・制御分担・停止責務・モード切替の案と未決事項 | specsの`proposals/` | 未実装という状態、実装上の障害、設計案へのリンク |
 | AtlasのCAN ID・予約・ノード/軸/バス割当、DLC・byte配置・opcode・CRC・分割転送・周期・帯域 | MainFWの接続仕様 | ステア等は同じ仕様を参照し、実装差だけを記録する |
 | Flash保存形式、RTT/開発RPC、GUI、ログ、操作・ビルド | 各実装repo | 内部実装と手順の本文 |
 | ピン、HAL・DMA・IRQ、バッファ、モジュール構成、ビルド | 各実装repo | 内部設計・手順の本文 |
@@ -80,7 +84,7 @@ specsの目次・関連仕様本文 → 各実装repoの詳細・操作
 
 ## 実装照合の範囲
 
-CM4の制御UDP外枠、feedback配置・CRC、シミュレータ入力、PCデコーダは`Orion_CM4`の`bc1a9af`時点のコードを照合対象とする。これは外部repoへの配備済み状態を示さない。Main・crane・frameworkはそれぞれの実装とこの契約の結合確認が必要である。
+機種別の対応範囲は各文書と各repoの実装文書を参照する。配備済みの版と結合試験の結果は各repoで管理する。
 
 ## 新しい項目を置く際の判断基準
 

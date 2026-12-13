@@ -1,6 +1,6 @@
 # 走行制御の実測と改良（設計案）
 
-この文書は未実装の設計案を扱う。現在の送受信仕様は[制御パケット](../common/control_packet.md)、[位置制御設定](../common/config_packet.md)、[フィードバックパケット](../common/feedback_packet.md)、[安全停止](../common/safety_stop.md)を参照する。
+[走行制御の分担](../common/motion_control.md)と[拡張パケット](../common/motion_control_packets.md)に関する実測・評価と未決の改良案を扱う。
 
 ## 目的と範囲
 
@@ -276,7 +276,7 @@ CM4 と Main の停止理由は bag にない。
 
 | 項目 | 内容 | 変更する場所 |
 |---|---|---|
-| Main の feedback の配置の統一 | 128 バイトの新配置（CRC-8 つき）は `G474_Orion_main` の `feat/feedback-crc8` にあり、main へ未マージである。取り込み、全機の版を記録する | Main、運用 |
+| Main の feedback 配置の確認 | [共通帰還](../common/feedback_packet.md)のCRCと機種別同期値を実機ごとに確認する | Main、運用 |
 | 記録トピックの追加 | `/parameter_events`、`/human_annotations`、`/latency_estimation`、`/practice_mode`。`/sent_robot_commands` と `/position_control_config` は現行の launch で記録されている | crane の launch |
 | CM4 の診断パケット | 停止理由、実効の設定、Main へ送った速度指令、指令の受信の統計、CM4 の経過時間とビルド ID | CM4、crane、specs |
 | 指令の送信連番 | 機体ごとの連番を制御パケットに載せ、CM4 が欠落を数える | crane、CM4、specs |
@@ -285,7 +285,7 @@ CM4 と Main の停止理由は bag にない。
 | CM4 のログの回収 | CM4 は停止理由と設定の更新を標準出力へ書いている。試験ごとに回収する | 運用 |
 | Main の状態 | 停止の条件と出力の飽和を 1 バイトで feedback に載せる | Main、crane、specs |
 
-- CM4 の診断パケットは[CM4 状態パケット](cm4_status_packet.md)とは別にする。状態パケットは連番と送信時刻を持たない契約として設計されている。
+- CM4 の診断パケットは[CM4 状態パケット](../common/cm4_status_packet.md)とは別にする。状態パケットは連番と送信時刻を持たない契約として設計されている。
 - 追加による bag の増加は、非圧縮で毎分 2 MB 程度である。現状は毎分約 130 MB で、`/world_model` と `/visualizer_svgs` が大半を占める。
 - Main の走行ログ（車輪の目標と実回転数、角度誤差、出力）はデバッグ用シリアルにしか出ない。同定の質を左右するので、試験走行ではシリアルで回収する。
 
@@ -325,7 +325,7 @@ CM4 と Main の停止理由は bag にない。
 
 ### 6. 経路を CM4 へ送る
 
-crane が経路の頂点の列を送り、CM4 が経路に沿って走る。計画と障害物の扱いは crane に残す。配置と処理は[走行制御のパケット変更](motion_control_packets.md)に示す。
+crane が経路の頂点の列を送り、CM4 が経路に沿って走る。計画と障害物の扱いは crane に残す。[配置](../common/motion_control_packets.md)と[処理案](motion_control_packets.md)を参照。
 
 - 送り方：[制御パケット](../common/control_packet.md)の mode 4 の byte 38..60（指令本体の番号）に、始点を含む最大 4 頂点を載せる。65 バイトのまま毎周期すべて送る。送信先が経路に未対応の場合は、[FLAGS](../common/control_packet.md#flags) に従って経路を無効にし、サブゴールを送る。
 - CM4 の処理：crane が行っているサブゴールと通過速度の計算に当たるものを、CM4 が受け取った経路の上で行う。角では目標点を頂点の手前に止め、頂点ごとの速度の上限を足す。位置制御則は変えない。
@@ -365,8 +365,8 @@ crane が経路の頂点の列を送り、CM4 が経路に沿って走る。計�
 | Main へ送る加速度上限 | 加速中は `a_acc` 以上、減速中は `a_dec` 以上。Main が計画より先に頭打ちにならない値にする |
 | 到達時間の見積もり | crane の計画と同じ値 |
 
-- 置く場所は crane の launch とする。CM4 へは位置制御設定で、Main へは制御パケットの加速度上限で、すでに毎周期届いている。値を運ぶ経路は足さなくてよい。
-- 方向別の値を CM4 へ渡す場合は、位置制御設定に項目を足す必要がある。version 3 に含めるかは、同定の後に決める。
+- 値の管理元はcraneのlaunchとする案である。SBCへの位置制御設定は最短1秒間隔で送る。Mainへの加速度上限は各指令に含める。
+- 方向別の値を CM4 へ渡す場合は、位置制御設定に項目を足す必要がある。version 3 の配置は固定し、追加する場合は別の版にする。
 - 係数 0.85 に実測の根拠はない。行き過ぎと到達時間を見て調整する。
 - 実測の加速度 1.76 m/s² をそのまま当てはめると、計画の加速度は 3.0 から 1.5 m/s² に下がる。計画が機体の動きに合うので、到達時間の見積もりは実際に近づく。走行そのものが速くなるわけではない。速くするには、機体の加減速を伸ばす（改良案 4）。
 - Main の 3.0 m/s² への置き換えがある限り、3.0 未満の値は Main に届かない。`a_acc` か `a_dec` が 3.0 未満なら、置き換えをやめる（改良案 4）。
@@ -476,15 +476,7 @@ flowchart LR
 
 ### 層間の契約
 
-バイト単位の配置は[走行制御のパケット変更](motion_control_packets.md)に定義する。
-
-| 契約 | 変更 |
-|---|---|
-| [制御パケット](../common/control_packet.md) | `FLAGS` の bit 6 を `PATH_VALID`、bit 7 を `SEQUENCE_VALID` とする。mode 4 の byte 38..60 に経路（始点を含む最大 4 頂点）と終点の通過速度、byte 61..62 に機体ごとの送信連番を載せる。65 バイトのまま毎周期すべて送る |
-| [位置制御設定](../common/config_packet.md) | version 3、40 バイト。横加速度の上限（既定値 1.3 m/s²）、経路用の減速度（1.2 m/s²）、先読みの距離（0.3 m）を足す。CM4 は version 2 と 3 の両方を受ける |
-| CM4 の診断パケット | 新設、100 バイト。`224.5.20.(100 + N):(50300 + N)` へ 20 Hz と変化時に送る |
-| [フィードバックパケット](../common/feedback_packet.md) | Orion の byte 19 を Main の状態（停止の条件、出力の飽和）にする |
-| [Orion の CAN](../common/orion_can.md) | 電流をローパス後の値にする。滑りの抑制を入れる場合に、電圧差の上限の指定（0x300〜0x303）と駆動状態の報告（0x250〜0x253）を足す |
+[拡張パケット](../common/motion_control_packets.md)に配置を定める。診断の送信条件、帰還byte 19の転用、BLDCとのCAN変更は[検討事項](motion_control_packets.md)に残す。
 
 ### 変えないもの
 

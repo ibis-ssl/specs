@@ -22,7 +22,7 @@ OrionのUART指令は[CM4→Mainパケット](control_packet.md#cm4main-パケ�
 
 ## Atlasの記載範囲
 
-Atlasは4輪ステアリング機体で、CM4とのSPI通信を採用予定とする。転送手順・通信条件、Mainの制御周期・起動・保護条件、駆動・操舵への変換とオドメトリ、停止動作、FW更新・導入・診断は対象実装と未照合であり、現行仕様として定義していない。Orionの対外仕様から推測しない。未実装の通信・制御案は[設計案](../proposals/control_modes.md)で扱う。
+Atlasの[責務と互換性](atlas_can.md)を参照。J13 UARTでは[手動操作と初期校正](control_packet.md#flags)を扱い、[停止判定](safety_stop.md)を適用する。通常AI走行とSPI転送は未対応。
 
 ## Orion の機能構成
 
@@ -88,4 +88,4 @@ flowchart LR
 
 ## CM4内の通信
 
-UARTデバイス、feedbackのloopback転送、ローカルカメラUDPはCM4 repo内の構成であり、[ブリッジ](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/bridge.md)と[カメラ](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/camera.md)を参照する。未実装の[共通状態パケット](../proposals/cm4_status_packet.md)は現行のポート一覧へ含めない。
+UARTデバイス、feedbackのloopback転送、ローカルカメラUDPはCM4 repo内の構成であり、[ブリッジ](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/bridge.md)と[カメラ](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/camera.md)を参照する。未実装の[共通状態パケット](cm4_status_packet.md)は現行のポート一覧へ含めない。
