@@ -25,6 +25,7 @@ craneからCM4相当への入力は[制御パケット](../common/control_packet
 | simulator-cli → CM4相当 | `127.0.0.1:(50100 + ID)`、unicast |
 | crane → 位置制御設定 | `127.0.0.1:12350`、プロセス全体に適用 |
 | CM4相当 → crane | [実機と共通のfeedback multicast](../common/system_overview.md) |
+| CM4相当 → crane（診断） | 実機と同じ機体別multicast `224.5.20.(100 + ID):(50300 + ID)`。[実装待ち](../common/motion_control_packets.md#cm4-診断パケット) |
 
 feedbackのunicastはCM4相当だけが受け、craneは再配信multicastを受ける。同じunicastへcraneをbindさせない。`SO_REUSEPORT`を付けて同じ受信口を共有すると配送先が分かれ、制御に必要なfeedbackを片方が受け取れなくなる。
 
