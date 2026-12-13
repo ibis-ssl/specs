@@ -14,8 +14,8 @@ AI（crane）・CM4・Main・PC・シミュレータにまたがる通信契約�
 | [停止判定](common/safety_stop.md) | 各層の停止責務・タイムアウトと停止の意味 |
 | [Orion CAN](common/orion_can.md) | MainとCANノードの通信・ID・バス割当 |
 | [Atlasの責務・互換設計](common/atlas_can.md) | Main・ステア・電源の役割、校正情報の提供、安全・互換性。CAN詳細はMainFWへ参照 |
-| [走行制御の分担](common/motion_control.md) | Orionの基本経路と経路追従の責務 |
-| [走行制御の拡張パケット](common/motion_control_packets.md) | 実装待ち。送信連番、経路、設定v3、診断の配置 |
+| [走行制御の分担](common/motion_control.md) | Orionの基本経路、craneとSBCの責務、加減速の値の関係（実装待ち） |
+| [走行制御の拡張パケット](common/motion_control_packets.md) | 実装待ち。送信連番、経路、設定v3、診断の配置と配信 |
 | [拡張制御モード](common/control_modes.md) | mode 5～8の配置。走行は未対応 |
 | [共通状態パケット](common/cm4_status_packet.md) | 実装待ち。SBCからAI・監視PCへの変換済み帰還 |
 | [MCU更新](common/firmware_update.md) | CM4・Main・CANノード間の更新契約と給電条件 |
