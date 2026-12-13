@@ -476,7 +476,7 @@ flowchart LR
 
 ### 層間の契約
 
-[拡張パケット](../common/motion_control_packets.md)に配置を定める。診断の送信条件、駆動状態の通知方法、BLDCとのCAN変更は[検討事項](motion_control_packets.md)に残す。
+[拡張パケット](../common/motion_control_packets.md)に配置を定める。診断の送信条件、詳細診断のビット配置、BLDCとのCAN変更は[検討事項](motion_control_packets.md)に残す。
 
 ### 変えないもの
 

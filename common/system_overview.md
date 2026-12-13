@@ -80,6 +80,7 @@ flowchart LR
 | カメラ API | `http://192.168.20.(100 + N):8001` | ホスト → CM4、HTTP（[カメラAPI](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/camera.md)） |
 | カメラ座標 | `224.5.10.(100 + N):(5100 + N)` | CM4 → ホスト、UDP multicast、文字列 |
 | robot feedback | `224.5.20.(100 + N):(50100 + N)` | CM4 → crane・ホスト、UDP multicast 128 B（[フィードバックパケット](feedback_packet.md)） |
+| [Atlas駆動状態](drive_status.md) | `224.5.20.(100 + N):(50400 + N)` | SBC → crane・ホスト、UDP multicast 8 B |
 | Orion の CM4 ↔ Main | UART | [通信設定](../stm/orion_board_spec.md#cm4-との通信)、[指令](control_packet.md#cm4main-パケット72-バイト)・[テレメトリ](feedback_packet.md) の配置を参照 |
 
 例：機体番号 10 の CM4 は `192.168.20.110`。feedback は `224.5.20.110:50110`、カメラ座標は `224.5.10.110:5110` に出る。

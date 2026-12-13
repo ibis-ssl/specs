@@ -15,6 +15,8 @@
 
 OrionとAtlasは[同じ配置で復号](../common/feedback_packet.md#orionとatlasの互換性)する。Atlasでは[機種別の有効項目](../common/feedback_packet.md#atlasの帰還値)だけを利用する。姿勢・位置が欠測のときも通信の受信と制御データの有効性を別々に判定する。
 
+[Atlasの駆動状態](../common/drive_status.md)は位置・姿勢が未取得でも照合する。AIは通知が有効かつ許可ありの場合だけ駆動許可を認識する。
+
 craneと生データデバッグツールは[共通feedback](../common/feedback_packet.md)の配置・単位を使う。位置、速度、yawのバイト位置を個別の旧定義から読み取らない。実機でもsimでもcraneはmulticastを受け、CM4内のunicast受信口を共有しない。
 
 CM4のmode 4経路では指令カウンタをCM4が採番する。Mainが接続中であることだけではcraneの生存を判断できない。停止責務は[停止判定](../common/safety_stop.md)に従う。

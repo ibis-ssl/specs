@@ -10,6 +10,7 @@ AI（crane）・CM4・Main・PC・シミュレータにまたがる通信契約�
 | [制御パケット](common/control_packet.md) | AI→CM4指令、CM4→OrionMainのUART枠、符号化、モード、CHECK_COUNTER |
 | [位置制御設定](common/config_packet.md) | AI→CM4のゲイン設定契約 |
 | [Main共通feedback](common/feedback_packet.md) | Main→CM4→PCの配置・CRC・同期・単位 |
+| [Atlas駆動状態](common/drive_status.md) | MainからのAI駆動許可と有効期限 |
 | [停止判定](common/safety_stop.md) | 各層の停止責務・タイムアウトと停止の意味 |
 | [Orion CAN](common/orion_can.md) | MainとCANノードの通信・ID・バス割当 |
 | [Atlasの責務・互換設計](common/atlas_can.md) | Main・ステア・電源の役割、校正情報の提供、安全・互換性。CAN詳細はMainFWへ参照 |
