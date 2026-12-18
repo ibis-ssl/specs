@@ -18,6 +18,7 @@ AI（crane）・CM4・Main・PC・シミュレータにまたがる通信契約�
 | [走行制御の拡張パケット](common/motion_control_packets.md) | 実装待ち。送信連番、経路、設定v3、診断の配置 |
 | [拡張制御モード](common/control_modes.md) | mode 5～8の配置。走行は未対応 |
 | [共通状態パケット](common/cm4_status_packet.md) | 実装待ち。SBCからAI・監視PCへの変換済み帰還 |
+| [AtlasのJ13更新](common/atlas_firmware_update.md) | Mainと2台のステア、電源の転送・照合・起動条件 |
 | [MCU更新](common/firmware_update.md) | CM4・Main・CANノード間の更新契約と給電条件 |
 | [AI連携](pc/crane_integration.md) | 送受信側の適合条件と対応版の確認 |
 | [シミュレーション連携](pc/simulation.md) | crane・CM4相当・simulator-cli間の接続契約 |
