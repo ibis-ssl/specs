@@ -73,7 +73,7 @@ crane は mode 3 で送るときも `TARGET_GLOBAL_POS` に現在位置を、`TE
 | `2` | — | 未使用（常に 0） |
 | `3` | `STOP_EMERGENCY` | 停止指令。パケット内のほかのどの指令よりも優先して走行出力を止める |
 | `4` | `STEER_INIT` | Atlas の操舵初期校正要求。対応する Mode 3 でのみ使用する |
-| `5` | `PAD_POLAR` | Atlas のネットワーク手動操作。Mode 3 のみ |
+| `5` | `PAD_POLAR` | Atlas のネットワーク手動操作。Mode 3 と [Mode 5 A1](control_modes.md#four_wheel_steering_target_mode-5) |
 | `6` | `PATH_VALID` | mode 4 だけで使用する。1 のとき指令本体の byte 38..60 が経路を表す |
 | `7` | `SEQUENCE_VALID` | 1 のとき指令本体の byte 61..62 が機体別の送信連番を表す（uint16、上位バイト先行） |
 
@@ -85,9 +85,9 @@ bit 6・7 は crane → SBC の拡張用に割り当てる。両者は独立で�
 
 ### Atlasの極座標手動操作
 
-対応する4WS MainのJ13 UARTで、SW7が0～2のときだけ使用する。GUIはMode 3を50 Hzで送り、停止付きの準備指令から操作に移る。FLAGSはPAD_POLARと任意のVision有効bit、停止時のSTOP_EMERGENCYに限定する。校正要求とは排他で、キックとドリブルは0。通常のAI指令ではPAD_POLARを0とし、位置制御経路でMode 3を生成するときもクリアする。
+対応する4WS MainのJ13 UARTで、SW7が0～2のときだけ使用する。GUIはMode 3またはMode 5 A1を50 Hzで送り、停止付きの準備指令から操作に移る。FLAGSはPAD_POLARと任意のVision有効bit、停止時のSTOP_EMERGENCYに限定する。校正要求とは排他で、キックとドリブルは0。通常のAI指令ではPAD_POLARを0とし、位置制御経路でMode 3を生成するときもクリアする。
 
-速度は0～並進速度上限、方向は±π rad。速度上限0.01～5 m/s、加速度上限0.1～20 m/s²、角速度上限0.1～10 rad/sを既存フィールドで指定する。駆動許可時の機体前方を床座標の+X、左を+Yとし、目標方位は反時計回りを正とする。方位の推定には車輪帰還を使う。停止条件は[停止判定](safety_stop.md#atlasの極座標手動操作)を参照。
+速度は0～並進速度上限、方向は±π rad。速度上限0.01～5 m/s、加速度上限0.1～20 m/s²、角速度上限0.1～10 rad/sを既存フィールドで指定する。駆動許可時の機体前方を床座標の+X、左を+Yとし、目標方位は反時計回りを正とする。方位維持には駆動許可時を0とするIMUの補正済みZ軸角速度の積分値を使う。Vision補正後の帰還角とは独立している。停止条件は[停止判定](safety_stop.md#atlasの極座標手動操作)を参照。
 
 ### Atlasの操舵初期校正
 
