@@ -95,7 +95,7 @@ byte 3 は指令の `check_counter` の反射です。mode 4 の位置制御経�
 | `108..111` | `temp_steering_motor[4]` | 各1バイト、ステアモーター温度 [°C] |
 
 `steering_angle[0..3]`は輪番号順に各2バイトを上位バイトから格納します。
-符号化範囲は±10π radで、[mode 5](control_modes.md)の操舵角と同じ2バイト表現です。
+符号化範囲は±10π radで、[mode 5](control_modes.md)の各輪速度形式の操舵角と同じ2バイト表現です。A1指令の操舵角はmrad単位で符号化されます。
 `temp_steering_motor[0..3]`の輪番号も操舵角と対応させます。
 OrionMainはステアを搭載しないため、各角度を0 radの符号化値`0x7FFF`、各ステアモーター温度を0として送ります。
 
