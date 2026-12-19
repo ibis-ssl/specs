@@ -11,6 +11,15 @@ AI PC（crane） → CM4 → 機種別 Main → 車輪・周辺機器
 
 CM4 は mode 4 の位置指令を受けると位置制御ループを閉じ、mode 3 の速度指令を Main へ送る。コマンドのレイアウトとフィールドの意味は [制御パケット](control_packet.md)、Orionの内部実装・操作は[Main開発文書](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/overview.md)を参照。Atlasの未記載範囲は下記に示す。
 
+## トラッカーと AI の接続
+
+```text
+SSL-Vision／シミュレータ → Duck → AI PC（crane）
+                 検出情報       追跡結果
+```
+
+Duck はボールとロボットの追跡結果を配信する。機体指令とフィードバックの経路は上記の制御経路に従う。追跡データの形式・単位と接続先は[トラッカー連携](../pc/tracker_integration.md)を参照。
+
 ## CM4 と Main の通信
 
 | 機種 | 物理通信 | 状況・参照先 |
