@@ -18,6 +18,8 @@ crane ─────── CM4 の機体帰還を提供 ───────�
 
 ## Protobuf 定義案
 
+ファイル名は `duck_crane_update.proto`、最上位メッセージは `DuckCraneUpdate` とする。
+
 crane が使う SSL の `TrackerWrapperPacket` と `RobotId` を再利用する。帰還は型付きの値に置き換えず、[共通帰還](../common/feedback_packet.md)の UDP ペイロードを受信した実長のまま載せる（正常時は128バイト）。Duck では切り詰めたり、ゼロで埋めたりしない。第1段で単位変換や無効値の解釈を二重実装しないためである。
 
 ```proto
