@@ -1,6 +1,6 @@
 # ロボットシステム共通仕様
 
-AI（crane）・CM4・Main・PC・シミュレータにまたがる通信契約と責務を管理する。上位インターフェイスの配置・意味・単位、機器の責務、適用機種、安全・互換性の正本はこのrepoに置く。AtlasのMain―周辺基板間のCAN接続詳細はMainFWで、機器内部の実装と操作は各実装repoで管理する。
+AI（crane）・トラッカー（Duck）・CM4・Main・PC・シミュレータにまたがる通信契約と責務を管理する。上位インターフェイスの配置・意味・単位、機器の責務、適用機種、安全・互換性の正本はこのrepoに置く。AtlasのMain―周辺基板間のCAN接続詳細はMainFWで、機器内部の実装と操作は各実装repoで管理する。
 
 ## システム共通仕様
 
@@ -21,6 +21,7 @@ AI（crane）・CM4・Main・PC・シミュレータにまたがる通信契約�
 | [AtlasのJ13更新](common/atlas_firmware_update.md) | Mainと2台のステア、電源の転送・照合・起動条件 |
 | [MCU更新](common/firmware_update.md) | CM4・Main・CANノード間の更新契約と給電条件 |
 | [AI連携](pc/crane_integration.md) | 送受信側の適合条件と対応版の確認 |
+| [トラッカー連携](pc/tracker_integration.md) | SSL-Vision → Duck → crane の形式・単位・配信元の選択 |
 | [シミュレーション連携](pc/simulation.md) | crane・CM4相当・simulator-cli間の接続契約 |
 
 OrionはCM4とOrionMainのUART、AtlasはSBCと4WS MainのJ13 UARTを使用する。正式仕様のうち「実装待ち」は対応版の確認前に有効にしない。未確定の方式や数値は[検討事項](proposals/README.md)に置く。
@@ -34,6 +35,7 @@ OrionはCM4とOrionMainのUART、AtlasはSBCと4WS MainのJ13 UARTを使用す�
 | [4WS_MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/overview.md) | 4WS Mainの実装状況・CAN互換範囲・内部ドライバ・検証結果。J13で手動操作・初期校正に対応 |
 | [4WS_G474_Controller](https://github.com/ibis-ssl/4WS_G474_Controller/blob/dev/dual_board/doc/overview.md) | DualDCMotorDriver_V4の2ステアFW・設定保持・診断・検証。2軸版はdev/dual_board |
 | [crane](https://github.com/ibis-ssl/crane) | AI内の送受信実装・ROS設定・起動 |
+| [Duck](https://github.com/ibis-ssl/Duck) | 追跡処理の内部設計・起動・設定・録画と再生 |
 | framework | simulator-cliの実装・物理モデル・起動方法は担当repoで管理 |
 
 内部実装・操作の本文は担当repoで保守する。案内専用の個別ページは作らず、本目次または関連する仕様本文から実体へ直接リンクする。
