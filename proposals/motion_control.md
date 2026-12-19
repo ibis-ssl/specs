@@ -332,7 +332,7 @@ CM4 と Main の停止理由は bag にない。
 crane が経路の頂点の列を送り、CM4 が経路に沿って走る。計画と障害物の扱いは crane に残す。[配置](../common/motion_control_packets.md)と[処理案](motion_control_packets.md)を参照。
 
 - 送り方：[制御パケット](../common/control_packet.md)の mode 4 の byte 38..60（指令本体の番号）に、始点を含む最大 4 頂点を載せる。65 バイトのまま毎周期すべて送る。送信先が経路に未対応の場合は、[FLAGS](../common/control_packet.md#flags) に従って経路を無効にし、サブゴールを送る。
-- CM4 の処理：crane が行っているサブゴールと通過速度の計算に当たるものを、CM4 が受け取った経路の上で行う。手順の案は[経路追従の候補](motion_control_packets.md#経路追従の候補)にある。
+- CM4 の処理：crane が行っているサブゴールと通過速度の計算に当たるものを、CM4 が受け取った経路の上で行う。手順は[正式仕様](../common/motion_control_packets.md#経路追従)にある。
 - 利点：頂点の切替と角の減速が、遅れの小さい位置で行われる。
 - crane 側の修正（改良案 3）を先に入れ、角での行き過ぎが残る場合に採用する。
 
@@ -450,7 +450,7 @@ flowchart LR
 
 ### CM4
 
-経路の追従を `position_controller` の前段に置く。手順、区間の選択、停止点の扱いの案と、正式仕様にする前に `cm4_sim` で確かめる条件は[経路追従の候補](motion_control_packets.md#経路追従の候補)にある。経路用の減速度は crane の計画減速度と同じ値（初期値 1.2 m/s²）とし、CM4 の `deceleration`（3.0 m/s²）とは別に持つ。経路の終点まで 3.0 m/s² で制動する形は、シミュレーションで行き過ぎが増えた（「現行コードでの予測」の節）。
+経路の追従を `position_controller` の前段に置く。手順、区間の選択、停止点の扱いは[正式仕様](../common/motion_control_packets.md#経路追従)にある。経路用の減速度は crane の計画減速度と同じ値（初期値 1.2 m/s²）とし、CM4 の `deceleration`（3.0 m/s²）とは別に持つ。経路の終点まで 3.0 m/s² で制動する形は、シミュレーションで行き過ぎが増えた（「現行コードでの予測」の節）。
 
 ### Main
 
