@@ -1,6 +1,6 @@
 # Duck から crane へ追跡結果と機体帰還を渡す案
 
-**検討中・未実装。** 第1段では受信経路だけを変更し、CM4 のフィードバックを使う計算は crane に残す。位置補正や状態推定を Duck に移すのは、入力を入れ替えても crane の結果が変わらないことを確認した後とする。
+**検討中・未実装。** 第1段では受信経路だけを変更し、CM4 のフィードバックを使う計算は crane に残す。位置補正や状態推定の Duck への移設は、この仕様の対象外とする。
 
 ## 第1段の責務
 
@@ -58,11 +58,6 @@ message Cm4FeedbackSample {
 - 同じ送信元・宛先で両チームの同番号機が混ざった後に、受信口だけ二つ設けても所属は復元できない。入力の分離を保証できない構成では帰還の転送を有効にせず、追跡だけ渡す。実機とシミュレーターそれぞれの分離手段は、配備設定として決める。
 - 逆向きの [crane → Duck の制御指令束](../common/control_packet.md#duck向けの制御指令束実装待ち) は、そのヘッダのチーム色で区別する。そのチーム色を、所属が不明な CM4 帰還の補完には使わない。
 
-## 採否の確認
+## 関連仕様
 
-- **計算の一致**：同じ追跡・帰還の列を、同じ時刻・同じ集約窓で旧経路と新経路から入力し、crane の採用・棄却、異常件数、計算結果が一致することを確認する。帰還の実長は正常な128バイトに加え、127・129バイトを試す。
-- **配送による差**：crane は10 msごとに届いた帰還を集約する。例えば速度0と2が別の周期に届けば0→2、同じ周期に届けば平均1になり得る。周期の境界をまたぐ入力で、帰還時刻を保持していても配送の遅れで差が出ることを計測する。計算の一致とは別に、許容する遅延と出力差を新方式を有効にする前に決める。
-- 帰還なし、追跡なし、機体番号0、同一機体の複数帰還、古い時刻、不正な帰還、欠落・重複を試す。既存の SSL 受信側にも従来の配信が届くことを確認する。
-- 通信方式、時刻の揃え方、送信のまとめ方、欠落・重複の扱いは実装前に確定する。UDP を選ぶ場合は、追跡に全機体の帰還が重なった際のパケットサイズも測る。アドレス、ポート、配備時の値はここでは定めない。
-
-現行の照合先は crane の [機体帰還の受信](https://github.com/ibis-ssl/crane/blob/c986d2682aa14f0eac43b2765c7eeddcb932c2ba/crane_robot_receiver/src/robot_receiver_node.cpp)、[帰還の集約](https://github.com/ibis-ssl/crane/blob/c986d2682aa14f0eac43b2765c7eeddcb932c2ba/crane_robot_receiver/include/crane_robot_receiver/robot_feedback_aggregation.hpp)、[世界モデルへの取り込み](https://github.com/ibis-ssl/crane/blob/c986d2682aa14f0eac43b2765c7eeddcb932c2ba/crane_world_model_publisher/src/world_model_data_provider.cpp)。この案では実機・結合試験は行っていない。
+現行の照合先は crane の [機体帰還の受信](https://github.com/ibis-ssl/crane/blob/c986d2682aa14f0eac43b2765c7eeddcb932c2ba/crane_robot_receiver/src/robot_receiver_node.cpp)、[帰還の集約](https://github.com/ibis-ssl/crane/blob/c986d2682aa14f0eac43b2765c7eeddcb932c2ba/crane_robot_receiver/include/crane_robot_receiver/robot_feedback_aggregation.hpp)、[世界モデルへの取り込み](https://github.com/ibis-ssl/crane/blob/c986d2682aa14f0eac43b2765c7eeddcb932c2ba/crane_world_model_publisher/src/world_model_data_provider.cpp)。
