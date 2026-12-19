@@ -7,7 +7,7 @@ AI（crane）・トラッカー（Duck）・CM4・Main・PC・シミュレータ
 | 文書 | 定義する内容 |
 |---|---|
 | [システム構成](common/system_overview.md) | 機器の役割・機体番号・外部通信 |
-| [制御パケット](common/control_packet.md) | AI→CM4指令、CM4→OrionMainのUART枠、符号化、モード、CHECK_COUNTER |
+| [制御パケット](common/control_packet.md) | AI→CM4指令、Duck向け指令束、CM4→OrionMainのUART枠、符号化、モード、CHECK_COUNTER |
 | [位置制御設定](common/config_packet.md) | AI→CM4のゲイン設定契約 |
 | [Main共通feedback](common/feedback_packet.md) | Main→CM4→PCの配置・CRC・同期・単位 |
 | [Atlas駆動状態](common/drive_status.md) | AI駆動許可と有効期限、制御診断、各軸の操舵範囲 |
