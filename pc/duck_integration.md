@@ -16,7 +16,7 @@ Duck ── TrackerWrapperPacket ──→ crane
 
 追跡結果の位置は SSL-Vision のフィールド座標系で **m**、速度は **m/s**、向きは **rad**、角速度は **rad/s**。入力の mm や、crane 内部でチームの向きに合わせた座標と混同しない。`TrackedFrame.timestamp` は追跡データが表す Unix 時刻（秒）であり、UDP を受信した時刻ではない。省略可能な項目やフィールドの詳細は[公式の追跡フレーム定義](https://github.com/RoboCup-SSL/ssl-game-controller/blob/master/proto/tracker/ssl_vision_detection_tracked.proto)に従う。
 
-追跡結果に機体帰還を添えて渡す形式は、[追跡結果と機体帰還の配信](tracking_and_feedback_packet.md)を参照。この形式は未実装で、上記の既存配信は変更しない。
+追跡結果に機体帰還を添えて渡す形式は、[追跡結果と機体帰還の配信](../common/tracking_and_feedback_packet.md)を参照。この形式は未実装で、上記の既存配信は変更しない。
 
 ## 接続条件と配信元
 
