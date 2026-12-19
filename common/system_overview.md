@@ -90,6 +90,7 @@ flowchart LR
 | カメラ座標 | `224.5.10.(100 + N):(5100 + N)` | CM4 → ホスト、UDP multicast、文字列 |
 | robot feedback | `224.5.20.(100 + N):(50100 + N)` | CM4 → crane・ホスト、UDP multicast 128 B（[フィードバックパケット](feedback_packet.md)） |
 | [CM4診断](motion_control_packets.md#cm4-診断パケット) | `224.5.20.(100 + N):(50300 + N)` | CM4 → crane・ホスト、UDP multicast 100 B。実装待ち |
+| [Duck向け制御指令束](control_packet.md#duck向けの制御指令束実装待ち) | `224.5.20.120:50500` | crane → Duck、UDP multicast 723 B（全機体11スロット）。実装待ち |
 | [Atlas駆動状態](drive_status.md) | `224.5.20.(100 + N):(50400 + N)` | SBC → crane・ホスト、UDP multicast 8 B |
 | Orion の CM4 ↔ Main | UART | [通信設定](../stm/orion_board_spec.md#cm4-との通信)、[指令](control_packet.md#cm4main-パケット72-バイト)・[テレメトリ](feedback_packet.md) の配置を参照 |
 

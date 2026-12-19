@@ -7,6 +7,7 @@ SSL-Vision 互換の検出情報を Duck で追跡し、crane が受け取るま
 ```text
 SSL-Vision／シミュレータ ── SSL_WrapperPacket ──→ Duck
 Duck ── TrackerWrapperPacket ──→ crane
+crane ── 制御指令束 ──→ Duck（実装待ち）
 ```
 
 | 区間 | 形式 | 利用する情報 |
@@ -19,6 +20,8 @@ Duck ── TrackerWrapperPacket ──→ crane
 ## 接続条件と配信元
 
 両区間とも UDP マルチキャストを使う。Duck の受信先は Vision の配信先に、Duck の配信先は crane の受信先に合わせる。**crane が受信する宛先に配信するトラッカーは1つにする。** Duck を使う場合は、その宛先への配信元を Duck にする。
+
+craneから機体へ送る指令は、[制御指令束](../common/control_packet.md#duck向けの制御指令束実装待ち)としてDuckへ別宛先のmulticastで渡す。上記の「配信元を1つにする」規則はトラッカーの配信宛先に対するもので、指令束には適用しない。指令束はヘッダのチーム色で送信元のチームを示すので、Duckに設定は要らない。
 
 ## 接続確認と実装文書
 
