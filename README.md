@@ -10,6 +10,7 @@ AI（crane）・トラッカー（Duck）・CM4・Main・PC・シミュレータ
 | [制御パケット](common/control_packet.md) | AI→CM4指令、CM4→OrionMainのUART枠、符号化、モード、CHECK_COUNTER |
 | [位置制御設定](common/config_packet.md) | AI→CM4のゲイン設定契約 |
 | [Main共通feedback](common/feedback_packet.md) | Main→CM4→PCの配置・CRC・同期・単位 |
+| [追跡結果と機体帰還の配信](common/tracking_and_feedback_packet.md) | Duck → crane の Protobuf と送受信の規則（実装待ち） |
 | [Atlas駆動状態](common/drive_status.md) | AI駆動許可と有効期限、制御診断、各軸の操舵範囲 |
 | [停止判定](common/safety_stop.md) | 各層の停止責務・タイムアウトと停止の意味 |
 | [Orion CAN](common/orion_can.md) | MainとCANノードの通信・ID・バス割当 |
