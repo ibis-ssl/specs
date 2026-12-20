@@ -6,11 +6,11 @@ Orion と Atlas は共通の停止要求 `STOP_EMERGENCY` を使う。G474 の�
 
 ## Atlasの極座標手動操作
 
-[PAD_POLAR](control_packet.md#atlasの極座標手動操作)は同じ入力元の停止付き指令で準備し、全輪停止、操舵校正、操舵範囲、電源、帰還、IMUのジャイロ校正と有効性の条件を満たして開始する。IMUの無効化、積分の再初期化、100 msを超えるIMU欠測で停止し、復帰後は停止付き指令から準備し直す。駆動中の停止要求、入力元変更、SW7変更、物理ボタン操作、帰還・電源異常、Mainでの有効な指令の更新途絶100 msでMainが停止を要求する。非停止指令のカウンタは0～200を巡回し、直前の有効な手動指令からの進みが1～100のものを受理する。重複・逆順の非停止指令で保持期限を更新しない。
+[PAD_POLAR](control_packet.md#atlasの極座標手動操作)は同じ入力元の停止付き指令で準備し、全輪停止、操舵キャリブレーション、操舵範囲、電源、帰還、IMUのジャイロキャリブレーションと有効性の条件を満たして開始する。IMUの無効化、積分の再初期化、100 msを超えるIMU欠測で停止し、復帰後は停止付き指令から準備し直す。駆動中の停止要求、入力元変更、SW7変更、物理ボタン操作、帰還・電源異常、Mainでの有効な指令の更新途絶100 msでMainが停止を要求する。非停止指令のカウンタは0～200を巡回し、直前の有効な手動指令からの進みが1～100のものを受理する。重複・逆順の非停止指令で保持期限を更新しない。
 
-## Atlasの操舵初期校正
+## Atlasの操舵初期化キャリブレーション
 
-[STEER_INIT](control_packet.md#atlasの操舵初期校正)はMainが監視する。初期校正の動作条件は[MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/atlas_bringup.md)と[ステアFW](https://github.com/ibis-ssl/4WS_G474_Controller/blob/dev/dual_board/doc/can_protocol.md)で管理する。
+[STEER_INIT](control_packet.md#atlasの操舵初期化キャリブレーション)はMainが監視する。初期化キャリブレーションの動作条件は[MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/atlas_bringup.md)と[ステアFW](https://github.com/ibis-ssl/4WS_G474_Controller/blob/dev/dual_board/doc/can_protocol.md)で管理する。
 
 ## Atlasのステア基板
 

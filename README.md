@@ -15,7 +15,7 @@ AI（crane）・トラッカー（Duck）・CM4・Main・PC・シミュレータ
 | [Atlas駆動状態](common/drive_status.md) | AI駆動許可と有効期限、制御診断、各軸の操舵範囲 |
 | [停止判定](common/safety_stop.md) | 各層の停止責務・タイムアウトと停止の意味 |
 | [Orion CAN](common/orion_can.md) | MainとCANノードの通信・ID・バス割当 |
-| [Atlasの責務・互換設計](common/atlas_can.md) | Main・ステア・電源の役割、校正情報の提供、安全・互換性。CAN詳細はMainFWへ参照 |
+| [Atlasの責務・互換設計](common/atlas_can.md) | Main・ステア・電源の役割、キャリブレーション情報の提供、安全・互換性。CAN詳細はMainFWへ参照 |
 | [走行制御の分担](common/motion_control.md) | Orionの基本経路、craneとSBCの責務、加減速の値の関係（実装待ち） |
 | [走行制御の拡張パケット](common/motion_control_packets.md) | 実装待ち。送信連番、経路、設定v3、診断の配置と配信 |
 | [拡張制御モード](common/control_modes.md) | mode 5～8の配置とAtlasの極座標手動走行（Mode 5 A1） |
@@ -39,7 +39,7 @@ OrionはCM4とOrionMainのUART、AtlasはSBCと4WS MainのJ13 UARTを使用す�
 |---|---|
 | [Orion_CM4](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/overview.md) | CM4のプロセス・制御計算・カメラ・ビルド・設定・ホストツール・フリート管理 |
 | [G474_Orion_main](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/overview.md) | Main内の制御演算・起動処理・ビルド・書込み・診断 |
-| [4WS_MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/overview.md) | 4WS Mainの実装状況・CAN互換範囲・内部ドライバ・検証結果。J13で手動操作・初期校正に対応 |
+| [4WS_MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/overview.md) | 4WS Mainの実装状況・CAN互換範囲・内部ドライバ・検証結果。J13で手動操作・初期化キャリブレーションに対応 |
 | [4WS_G474_Controller](https://github.com/ibis-ssl/4WS_G474_Controller/blob/dev/dual_board/doc/overview.md) | DualDCMotorDriver_V4の2ステアFW・設定保持・診断・検証。2軸版はdev/dual_board |
 | [crane](https://github.com/ibis-ssl/crane) | AI内の送受信実装・ROS設定・起動 |
 | [Duck](https://github.com/ibis-ssl/Duck) | 追跡処理の内部設計・起動・設定・録画と再生 |
@@ -103,7 +103,7 @@ specsの目次・関連仕様本文 → 各実装repoの詳細・操作
 2. AtlasのMainと周辺基板の間だけで完結する接続方法ならMainFWへ置く。複数基板に影響するという理由だけではspecsに入れない。
 3. 基板や通信方式を交換しても維持する要件と、具体的なフレーム・保存・実装方法を分ける。
 
-例えば「Mainが要求せず校正情報を取得できる」はspecs、「約1秒周期でどのCAN IDへどう分割するか」はMainFW、「DMAやFlashの実装」は各基板FWが所有する。
+例えば「Mainが要求せずキャリブレーション情報を取得できる」はspecs、「約1秒周期でどのCAN IDへどう分割するか」はMainFW、「DMAやFlashの実装」は各基板FWが所有する。
 上位の起動・欠落判定に必要な取得期限はspecsへ、具体的な送信周期は接続仕様へ置く。
 既存のOrion CAN・ブートローダー等は電源互換の参照として維持する。今回のAtlasの分類変更を理由に既存Orionの詳細を一括削除しない。
 AtlasのCAN詳細は[MainFWの設計](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/design/atlas_can.md)を参照する。
