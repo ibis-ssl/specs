@@ -28,6 +28,10 @@ AI（crane）・トラッカー（Duck）・CM4・Main・PC・シミュレータ
 
 OrionはCM4とOrionMainのUART、AtlasはSBCと4WS MainのJ13 UARTを使用する。正式仕様のうち「実装待ち」は対応版の確認前に有効にしない。未確定の方式や数値は[検討事項](proposals/README.md)に置く。
 
+## 試算
+
+- [45分の試合ログの容量試算](survey/match_feedback_log_size.md)
+
 ## 実装文書への入口
 
 | 担当repo | 管理する内容 |
