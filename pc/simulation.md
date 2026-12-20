@@ -24,7 +24,7 @@ craneからCM4相当への入力は[制御パケット](../common/control_packet
 | CM4相当 → simulator-cli | `127.0.0.1:12346` |
 | simulator-cli → CM4相当 | `127.0.0.1:(50100 + ID)`、unicast |
 | crane → 位置制御設定 | `127.0.0.1:12350`、プロセス全体に適用 |
-| crane → CM4相当（購読） | `127.0.0.1:12360`、[購読パケット](../common/feedback_subscription.md)。実機と同じ6 B |
+| crane → CM4相当（購読） | `127.0.0.1:(12360 + ID)`、担当IDごとに受信。[購読パケット](../common/feedback_subscription.md)。実機と同じ6 B |
 | CM4相当 → crane | 購読パケットの送信元`ip:port`（craneは`(50900 + ID)`）へunicast。[実機と共通](../common/feedback_subscription.md) |
 | crane → Duck（制御指令束） | 実機と同じ`224.5.20.120:50500`。[実装待ち](../common/control_packet.md#duck向けの制御指令束実装待ち) |
 | CM4相当 → crane（診断） | 実機と同じ機体別multicast `224.5.20.(100 + ID):(50300 + ID)`。[実装待ち](../common/motion_control_packets.md#cm4-診断パケット) |
