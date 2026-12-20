@@ -9,7 +9,7 @@ crane --機体別UDP 65B--> cm4_sim --UDP 715B--> simulator-cli
                             ^                     |
                             +--loopback feedback--+
                             |
-                            +--multicast feedback--> crane
+                            +--unicast feedback(購読)--> crane
 ```
 
 craneからCM4相当への入力は[制御パケット](../common/control_packet.md)に従い、先頭はCHECK_COUNTERである。機体は受信ポートで識別する。CM4相当からsimulator-cliへの出力は65バイトのスロット11個、合計715バイトとする。
@@ -24,11 +24,12 @@ craneからCM4相当への入力は[制御パケット](../common/control_packet
 | CM4相当 → simulator-cli | `127.0.0.1:12346` |
 | simulator-cli → CM4相当 | `127.0.0.1:(50100 + ID)`、unicast |
 | crane → 位置制御設定 | `127.0.0.1:12350`、プロセス全体に適用 |
-| CM4相当 → crane | [実機と共通のfeedback multicast](../common/system_overview.md) |
+| crane → CM4相当（購読） | `127.0.0.1:12360`、[購読パケット](../common/feedback_subscription.md)。実機と同じ6 B |
+| CM4相当 → crane | 購読パケットの送信元`ip:port`（craneは`(50900 + ID)`）へunicast。[実機と共通](../common/feedback_subscription.md) |
 | crane → Duck（制御指令束） | 実機と同じ`224.5.20.120:50500`。[実装待ち](../common/control_packet.md#duck向けの制御指令束実装待ち) |
 | CM4相当 → crane（診断） | 実機と同じ機体別multicast `224.5.20.(100 + ID):(50300 + ID)`。[実装待ち](../common/motion_control_packets.md#cm4-診断パケット) |
 
-feedbackのunicastはCM4相当だけが受け、craneは再配信multicastを受ける。同じunicastへcraneをbindさせない。`SO_REUSEPORT`を付けて同じ受信口を共有すると配送先が分かれ、制御に必要なfeedbackを片方が受け取れなくなる。
+同一ホストではcraneとCM4相当のポートが衝突するため、simのcraneは受信ポート基準を実機の`50100`から`50900`へ移す（`(50900 + ID)`）。simulator-cliからのunicast（`127.0.0.1:(50100 + ID)`）はCM4相当だけが受け、craneは購読パケットを送ったソケットで再配信を受ける。`SO_REUSEPORT`で同じ受信口を共有すると配送先が分かれ、制御に必要なfeedbackを片方が受け取れなくなる。
 
 ## feedbackと制御の条件
 
