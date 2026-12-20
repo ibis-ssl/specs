@@ -23,6 +23,7 @@ AI（crane）・トラッカー（Duck）・CM4・Main・PC・シミュレータ
 | [MCU更新](common/firmware_update.md) | CM4・Main・CANノード間の更新契約と給電条件 |
 | [AI連携](pc/crane_integration.md) | 送受信側の適合条件と対応版の確認 |
 | [トラッカー連携](pc/duck_integration.md) | SSL-Vision → Duck → crane の形式・単位・配信元の選択 |
+| [機体フィードバック付き試合ログ](pc/match_feedback_log.md) | 録画・再生間の保存形式、版管理、SSL 公式ログとの互換性（実装待ち） |
 | [シミュレーション連携](pc/simulation.md) | crane・CM4相当・simulator-cli間の接続契約 |
 
 OrionはCM4とOrionMainのUART、AtlasはSBCと4WS MainのJ13 UARTを使用する。正式仕様のうち「実装待ち」は対応版の確認前に有効にしない。未確定の方式や数値は[検討事項](proposals/README.md)に置く。
