@@ -88,13 +88,14 @@ flowchart LR
 | CM4 制御 API | `http://192.168.20.(100 + N):8000` | ホスト → CM4、HTTP（[CM4制御API](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/overview.md)） |
 | カメラ API | `http://192.168.20.(100 + N):8001` | ホスト → CM4、HTTP（[カメラAPI](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/camera.md)） |
 | カメラ座標 | `224.5.10.(100 + N):(5100 + N)` | CM4 → ホスト、UDP multicast、文字列 |
-| robot feedback | `224.5.20.(100 + N):(50100 + N)` | CM4 → crane・ホスト、UDP multicast 128 B（[フィードバックパケット](feedback_packet.md)） |
+| robot feedback | 購読者の送信元IP:ポート（crane は `(50100 + N)`） | CM4 → crane・ホスト、UDP unicast 128 B（[フィードバックパケット](feedback_packet.md)、[購読](feedback_subscription.md)） |
+| feedback購読 | `192.168.20.(100 + N):12360` | crane・ホスト → CM4、UDP unicast 6 B（[購読](feedback_subscription.md)） |
 | [CM4診断](motion_control_packets.md#cm4-診断パケット) | `224.5.20.(100 + N):(50300 + N)` | CM4 → crane・ホスト、UDP multicast 100 B。実装待ち |
 | [Duck向け制御指令束](control_packet.md#duck向けの制御指令束実装待ち) | `224.5.20.120:50500` | crane → Duck、UDP multicast 723 B（全機体11スロット）。実装待ち |
 | [Atlas駆動状態](drive_status.md) | `224.5.20.(100 + N):(50400 + N)` | SBC → crane・ホスト、UDP multicast 8 B |
 | Orion の CM4 ↔ Main | UART | [通信設定](../stm/orion_board_spec.md#cm4-との通信)、[指令](control_packet.md#cm4main-パケット72-バイト)・[テレメトリ](feedback_packet.md) の配置を参照 |
 
-例：機体番号 10 の CM4 は `192.168.20.110`。feedback は `224.5.20.110:50110`、カメラ座標は `224.5.10.110:5110` に出る。
+例：機体番号 10 の CM4 は `192.168.20.110`。feedback は購読者（crane なら `:50110`）へ unicast で届き、カメラ座標は `224.5.10.110:5110` に出る。
 
 シミュレーション時のポートは [シミュレーション](../pc/simulation.md#ポート) を参照。
 

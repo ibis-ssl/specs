@@ -8,7 +8,7 @@ OrionMain（STM32G474）または4WS Main（J13）のUARTから上位SBCへ送�
 
 OrionMainは制御周期の中で目標125 Hzに間引いて送信する。デバッグ操作による一時停止、FW更新、UART送信中などで送信できない場合があるため、受信側は固定周期の到着を保証として使わず、[停止判定](safety_stop.md)に従って鮮度を判定する。
 
-CM4は検証済みフレームを生データmulticastとCM4内の位置制御用loopbackへ渡す。UARTの読み手とソケット構成は[CM4ブリッジ実装](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/bridge.md)に記載する。
+CM4は検証済みフレームを、[購読](feedback_subscription.md)したcrane・ツールへのunicastとCM4内の位置制御用loopbackへ渡す。UARTの読み手とソケット構成は[CM4ブリッジ実装](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/bridge.md)に記載する。
 
 ## パケット仕様
 
@@ -32,7 +32,7 @@ CRC-8/ATM のパラメータは多項式 `0x07`、初期値 `0x00`、入力・�
 標準検査値は `"123456789" → 0xF4` です。送信側は全ペイロードの確定後にbyte 2を書きます。
 CM4は長さ・同期バイト・CRCを確認し、不正なパケットを位置制御にも再配信にも渡しません。
 
-Mainが機種別の同期値を設定します。CM4は未知の同期値を拒否し、検証済みの128バイトを変更せずにUDP multicastとloopbackへ転送します。PCとcraneも同じ同期値で判別します。同期値はCRC対象外なので、機種の判定とCRCの検証は個別に行います。
+Mainが機種別の同期値を設定します。CM4は未知の同期値を拒否し、検証済みの128バイトを変更せずに購読者へのUDP unicastとloopbackへ転送します。PCとcraneも同じ同期値で判別します。同期値はCRC対象外なので、機種の判定とCRCの検証は個別に行います。
 
 byte 3 は指令の `check_counter` の反射です。mode 4 の位置制御経路では **CM4 が `check_counter` を採番する**
 ので、ここを見れば「CM4 が出した指令がどこまで OrionMain に届いたか」が分かります
