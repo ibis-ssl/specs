@@ -4,7 +4,7 @@ AI（crane）から CM4 を経由して Main へ送る指令の形式と、各�
 
 経路は `crane →(Wi-Fi UDP 65 B)→ CM4 →(機種別の物理通信)→ Main`。中身は 64 バイトの `RobotCommandSerializedV2` である。CM4 から送るパケットの配置は共通とし、物理通信方式と採用状況は [システム構成](system_overview.md)を参照。
 
-以下の G474 におけるフィールドの利用、受信処理、接続判定、フィードバックの説明は、`G474_Orion_main` で確認した Orion の実装を指す。UART の物理設定と `FWVR` / `FWUP` の受信処理も Orion の記録で、Atlas の操舵初期校正は[FLAGS](#flags)に従う。
+以下の G474 におけるフィールドの利用、受信処理、接続判定、フィードバックの説明は、`G474_Orion_main` で確認した Orion の実装を指す。UART の物理設定と `FWVR` / `FWUP` の受信処理も Orion の記録で、Atlas の操舵初期化キャリブレーションは[FLAGS](#flags)に従う。
 
 ## 定義と実装の参照先
 
@@ -98,7 +98,7 @@ crane は mode 3 で送るときも `TARGET_GLOBAL_POS` に現在位置を、`TE
 | `1` | `ENABLE_CHIP` | 1 ならチップキック、0 ならストレートキック |
 | `2` | — | 未使用（常に 0） |
 | `3` | `STOP_EMERGENCY` | 停止指令。パケット内のほかのどの指令よりも優先して走行出力を止める |
-| `4` | `STEER_INIT` | Atlas の操舵初期校正要求。対応する Mode 3 でのみ使用する |
+| `4` | `STEER_INIT` | Atlas の操舵初期化キャリブレーション要求。対応する Mode 3 でのみ使用する |
 | `5` | `PAD_POLAR` | Atlas のネットワーク手動操作。Mode 3 と [Mode 5 A1/A2](control_modes.md#four_wheel_steering_target_mode-5) |
 | `6` | `PATH_VALID` | mode 4 だけで使用する。1 のとき指令本体の byte 38..60 が経路を表す |
 | `7` | `SEQUENCE_VALID` | 1 のとき指令本体の byte 61..62 が機体別の送信連番を表す（uint16、上位バイト先行） |
@@ -111,15 +111,15 @@ bit 6・7 は crane → SBC の拡張用に割り当てる。両者は独立で�
 
 ### Atlasの極座標手動操作
 
-対応する4WS MainのJ13 UARTで、SW7が0～2のときだけ使用する。GUIはMode 3またはMode 5 A1/A2をSBCへ50 Hzで送り、停止付きの準備指令から操作に移る。J13にはMode 3またはMode 5 A1が送られる。FLAGSはPAD_POLARと任意のVision有効bit、停止時のSTOP_EMERGENCYに限定する。校正要求とは排他で、キックとドリブルは0。通常のAI指令ではPAD_POLARを0とし、位置制御経路でMode 3を生成するときもクリアする。
+対応する4WS MainのJ13 UARTで、SW7が0～2のときだけ使用する。GUIはMode 3またはMode 5 A1/A2をSBCへ50 Hzで送り、停止付きの準備指令から操作に移る。J13にはMode 3またはMode 5 A1が送られる。FLAGSはPAD_POLARと任意のVision有効bit、停止時のSTOP_EMERGENCYに限定する。キャリブレーション要求とは排他で、キックとドリブルは0。通常のAI指令ではPAD_POLARを0とし、位置制御経路でMode 3を生成するときもクリアする。
 
 速度は0～並進速度上限、方向は±π rad。速度上限0.01～5 m/s、加速度上限0.1～20 m/s²、角速度上限0.1～10 rad/sを既存フィールドで指定する。駆動許可時の機体前方を床座標の+X、左を+Yとし、目標方位は反時計回りを正とする。方位維持には駆動許可時を0とするIMUの補正済みZ軸角速度の積分値を使う。Vision補正後の帰還角とは独立している。停止条件は[停止判定](safety_stop.md#atlasの極座標手動操作)を参照。
 
-### Atlasの操舵初期校正
+### Atlasの操舵初期化キャリブレーション
 
 対応する4WS MainのJ13 UART入力専用とする。送信側は機体別UDPのMode 3でFLAGSを `0x10`、速度を0（`0x7FFF`）、キックとドリブルを0とし、CHECK_COUNTERを更新しながら送る。UDP上はbyte 23、指令本体ではbyte 22のbit 4。Orion、位置制御から生成する指令、通常走行ではこのbitを0にする。CM4はMode 3をそのまま中継する。
 
-解除時はbit 4を下げ、停止付きの速度ゼロ指令を送る。非常停止を優先する。共通feedbackのCHECK_COUNTERは指令受理の反映であり、校正の開始・完了を示さない。[校正の担当](safety_stop.md#atlasの操舵初期校正)も参照。
+解除時はbit 4を下げ、停止付きの速度ゼロ指令を送る。非常停止を優先する。共通feedbackのCHECK_COUNTERは指令受理の反映であり、キャリブレーションの開始・完了を示さない。[キャリブレーションの担当](safety_stop.md#atlasの操舵初期化キャリブレーション)も参照。
 
 ### スケーリング
 

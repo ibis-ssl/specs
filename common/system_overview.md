@@ -31,7 +31,7 @@ OrionのUART指令は[CM4→Mainパケット](control_packet.md#cm4main-パケ�
 
 ## Atlasの記載範囲
 
-Atlasの[責務と互換性](atlas_can.md)を参照。J13 UARTでは[手動操作と初期校正](control_packet.md#flags)を扱い、[停止判定](safety_stop.md)を適用する。通常AI走行とSPI転送は未対応。
+Atlasの[責務と互換性](atlas_can.md)を参照。J13 UARTでは[手動操作と初期化キャリブレーション](control_packet.md#flags)を扱い、[停止判定](safety_stop.md)を適用する。通常AI走行とSPI転送は未対応。
 
 ## Orion の機能構成
 
