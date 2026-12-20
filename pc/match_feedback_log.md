@@ -15,7 +15,7 @@
 
 ## どの公式ログと、何時に重ねるか
 
-**ファイル名。** [公式レコーダー](https://github.com/RoboCup-SSL/ssl-go-tools/blob/master/cmd/ssl-log-recorder/ssl-log-recorder.go#L32-L33)と同じく、録画を開始したホストの現地時刻を `YYYY-MM-DD_HH-mm-ss` で表す。次の2ファイルは同じディレクトリに作る。
+**ファイル名。** [公式レコーダー](https://github.com/RoboCup-SSL/ssl-go-tools/blob/ce5fa35ecf9aba830562d2925490588321324990/cmd/ssl-log-recorder/ssl-log-recorder.go#L37-L38)と同じく、録画を開始したホストの現地時刻を `YYYY-MM-DD_HH-mm-ss` で表す。次の2ファイルは同じディレクトリに作る。
 
 | | 公式ログ | フィードバックログ |
 |---|---|---|
