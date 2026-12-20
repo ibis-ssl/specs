@@ -35,7 +35,7 @@ STM32 の System Memory bootloader、BOOT0 による ROM boot、ハードウェ�
 
 - フレーム：magic `OFW1`、version、type、sequence、length のヘッダ（12 バイト、CRC16 付き）と payload。応答には CRC32C を付ける。
 - メッセージ：`INFO`（両スロットの状態）、`BEGIN`（対象スロットとイメージサイズを指定し、metadata と必要なページを消去）、`CHUNK`（offset と chunk CRC32C 付き、最大 896 バイト。offset は連続していなければならない）、`FINALIZE`（ベクタと全体 CRC32C を検証し、PENDING の metadata を書いて control record の優先スロットを書込み先にする）、`REBOOT`。
-- 再起動後、PENDING のスロットが起動する。CM4 は新しいアプリが動いていることを確認してから `FWUP` の CONFIRM 要求を送り、CONFIRMED にする。
+- 再起動後、PENDING のスロットが起動する。CM4 は[FWVRによる稼働イメージと周辺4枚の照合](../common/firmware_update.md#バージョン確認fwvr)後に `FWUP` の CONFIRM 要求を送り、再起動後にCONFIRMEDを確認する。
 
 CM4 側のツールは `cm4/firmware/main_ab_updater.py`。
 

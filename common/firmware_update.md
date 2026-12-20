@@ -37,7 +37,7 @@ CM4 から、UART でつながった Main（STM32G474）を更新する。CAN �
 
 ### 更新モードへの切り替え
 
-Orion の CM4 は通常の [CM4→Main パケット](control_packet.md#cm4main-パケット72-バイト) の byte 1..4 に `FWUP` を入れ、byte 5 のコマンドで Main に指示する。以下は Orion の UART 更新の仕様で、Atlas の SPI による更新手順は未記載である。
+Orion の CM4 は通常の [CM4→Main パケット](control_packet.md#cm4main-パケット72-バイト) の byte 1..4 に `FWUP` を入れ、byte 5 のコマンドで Main に指示する。
 
 | byte 5 | 動作 |
 |---|---|
@@ -66,6 +66,17 @@ Main のアプリ内にある `fw_update_gateway.c` が、CM4 から受けた OF
 - ゲートウェイの動作中は、通常の走行制御、ブザー、テレメトリ送信を止める。
 
 ### バージョン確認（FWVR）
+
+形式1の60バイト応答で、byte 5は稼働スロット、byte 6と7の下位6ビットは順にMain A、Main B、Sub、右BLDC、左BLDC、Powerの存在と有効性を表す。byte 8から各対象のビルドIDとCRC32Cが各4バイトずつ並び、末尾4バイトは先頭56バイトのCRC32Cとなる。整数はリトルエンディアン。
+
+| 位置 | 意味 |
+|---|---|
+| byte 6 bit 7 | 周辺起動確認に対応 |
+| byte 6 bit 6 | 稼働側がPENDING。稼働側のCRCを返すが、個別の有効ビットは0 |
+| byte 7 bit 7 | 今回の照会でSub、左右BLDC、Powerの4枚から有効な版応答を取得 |
+| byte 7 bit 6 | 稼働側がCONFIRMED |
+
+CM4はPENDINGの稼働スロット、ビルドID、CRC32Cが転送内容と一致し、4枚の有効な応答が揃った場合だけ確定を要求する。Mainはこの条件のうち自身のPENDING状態と4枚の応答を検査し、FWVR応答送信成功後、集計期限から2000 ms未満に限り確定要求を受け付ける。次の照会が始まると許可は失効する。再起動後に同じスロットと版、CONFIRMED、4枚の応答を再確認する。応答がない対象や検証できない対象を差分として自動更新しない。
 
 Main の各スロットのイメージ先頭 `+0x400` には、`FWVR` magic と Unix 秒の build ID が置かれる（CAN ノード側のファームウェアの配置は、この文書群では確認していない）。
 
