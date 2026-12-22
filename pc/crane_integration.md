@@ -18,7 +18,7 @@ OrionとAtlasは[同じ配置で復号](../common/feedback_packet.md#orionとatl
 
 [Atlasの駆動状態](../common/drive_status.md)は位置・姿勢が未取得でも照合する。AIは通知が有効かつ許可ありの場合だけ駆動許可を認識する。
 
-craneと生データデバッグツールは[共通feedback](../common/feedback_packet.md)の配置・単位を使う。位置、速度、yawのバイト位置を個別の旧定義から読み取らない。実機でもsimでもcraneは[購読](../common/feedback_subscription.md)して`0.0.0.0:(50100 + N)`でunicastを受け、CM4内のloopback受信口を共有しない。
+craneと生データデバッグツールは[共通feedback](../common/feedback_packet.md)の配置・単位を使う。位置、速度、yawのバイト位置を個別の旧定義から読み取らない。craneは[購読パケット](../common/feedback_subscription.md)を送ったソケットでunicastを受ける。機体番号を`N`とすると、受信ソケットの既定のbind先は実機で`0.0.0.0:(50100 + N)`、[同一ホストのsim](simulation.md#ポート)で`0.0.0.0:(50900 + N)`となる。受信ポートを変更しても、simulator-cliからCM4相当への入力ポート（既定`50100 + N`）とは分ける。
 
 CM4のmode 4経路では指令カウンタをCM4が採番する。Mainが接続中であることだけではcraneの生存を判断できない。停止責務は[停止判定](../common/safety_stop.md)に従う。
 
