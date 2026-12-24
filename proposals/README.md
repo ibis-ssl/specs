@@ -7,3 +7,4 @@
 - [Atlasの未決事項](atlas_can.md)
 - [走行制御の実測と改良](motion_control.md)：実測、機体の同定、加減速の値、Main・BLDCの改良案
 - [経路追従の手順案、Main詳細診断とBLDCの変更案](motion_control_packets.md)
+- [Orionの速度指令をDuckへ渡す方式](orion_velocity_command.md)：CM4がMainへ送った速度をDuckの予測に使うための通信の比較
