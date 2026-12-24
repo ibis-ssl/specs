@@ -156,6 +156,8 @@ range 付きの 2 バイトのフィールドをゼロ埋めすると、`0.0` �
 - **`LINEAR_VELOCITY_LIMIT`**：G474 は使っていない。CM4 の位置制御器は出力速度の上限として使う（[次節](#linear_velocity_limit--0-の扱い)）。
 - **`ANGULAR_VELOCITY_LIMIT`**：G474 は角度制御が作る目標角速度をこの値で制限する。ボールを保持していてゆっくり回りたいときに下げたり、不要に旋回させたくないときに 0 にしたりする。
 - **`LATENCY_TIME_MS` / `ELAPSED_TIME_MS_SINCE_LAST_VISION`**：G474 は、受け取った座標から現在位置を推定する補償時間を `latency_time_ms + elapsed_time_ms_since_last_vision + ai_cmd_delta_time` として計算する（`odom.c` の `inntegOdomUpdate()`）。最後の項は、`check_counter` の変化を G474 が最後に検出してからの経過時間。前の 2 項は足し合わされるので、同じ遅延を二重に数えないよう、AI 側で基準時刻を揃える必要がある。`LATENCY_TIME_MS` は送った `VISION_GLOBAL_*` の観測の遅延を表し、プランナー内部の外挿によって意味を変えない。
+  - Orion の位置制御（mode 4）では、CM4 が `check_counter` を採番し、最後に受けた指令の `VISION_GLOBAL_*` を周期的に送り直す。このとき CM4 は、指令を受けてからの経過時間を `ELAPSED_TIME_MS_SINCE_LAST_VISION` に足して G474 へ送る（65535 で止める）。`check_counter` が変わるたびに `ai_cmd_delta_time` が 0 に戻り、指令が CM4 に留まっていた時間が補償から抜けるため。CM4 の停止判定（500 ms 超）にも足した後の値を使い、G474 と判定をそろえる。
+  - 指令の途絶（`CommandStale`）で CM4 が停止を送っている間は、足した値を `500 − LATENCY_TIME_MS − 20` ms で止める。G474 は、この値が 500 ms 以上だと Vision 途絶の警告を鳴らし、`latency_time_ms` と `ai_cmd_delta_time` を足して 500 ms を超えると機体の向きの Vision 補正をやめるため。crane が送った値が元から上限以上なら、変えずに送る。
 
 ### `LINEAR_VELOCITY_LIMIT = 0` の扱い
 
