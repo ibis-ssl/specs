@@ -227,7 +227,7 @@ CM4 の内部状態を crane と記録へ渡す。制御には使わない。[CM
 | 1 | `AtTarget` | 許容誤差内で、通過速度が 0 |
 | 2 | `StopEmergency` | crane が `STOP_EMERGENCY` を立てた |
 | 3 | `CommandStale` | crane の指令が途絶えた |
-| 4 | `FeedbackStale` | Main の feedback が途絶えた |
+| 4 | `FeedbackStale` | Main の feedback が途絶えた、または起動・再開後の指令を反映した位置をまだ受けていない |
 | 5 | `VisionUnavailable` | crane が機体を見失っている |
 | 6 | `VisionStale` | crane が機体を最後に捉えてから 500 ms を超えた |
 | 7 | `InvalidCommand` | 目標位置か現在位置がありえない値 |

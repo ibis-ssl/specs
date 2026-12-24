@@ -75,6 +75,10 @@ mode 4 を受けたとき、CM4 の `position_controller` は次のどれかで�
 
 安全停止のときは `KICK_POWER` / `DRIBBLE_POWER` / `ENABLE_CHIP` も落とす。古いキック指令を撃ち続けないためである。判定は `position_controller` の中にあるので、実機のバイナリと `cm4_sim` が同じ経路を通る。詳細は [位置制御](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/position_control.md) を参照。
 
+### 再開直後に位置を待つ理由
+
+指令の途絶中、G474 が返す位置は最後に受けた `VISION_GLOBAL_*` に戻っていく。機体が惰走していると実際の位置と離れるので、再開直後にその位置で制御すると、止まっているべき機体が一瞬走り出す。CM4 は、再開後に送った指令の `check_counter` が G474 feedback で返るまで停止を続ける。番号は一巡するので、再開前から変わっていない返事では解除しない。
+
 ### ビジョンの 2 条件を CM4 でも見る理由
 
 crane が見失っている間の `target_global_pos` は「見えていないロボット」についての推測値なので、そこへ向かって走らせてはいけない。G474 は同じ 2 条件で止まるので、CM4 も同じ判定をしないと「G474 なら止まる状況で CM4 だけが走らせ続ける」ことになる。
