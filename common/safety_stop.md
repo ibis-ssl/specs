@@ -68,6 +68,7 @@ mode 4 を受けたとき、CM4 の `position_controller` は次のどれかで�
 | crane が `STOP_EMERGENCY` を立てた | `StopEmergency` | — |
 | crane からのパケットが途絶えた | `CommandStale` | `--command-timeout-ms 100` |
 | G474 feedback が途絶えた（起動直後のまだ受信していない状態を含む） | `FeedbackStale` | `--feedback-timeout-ms 100` |
+| 起動直後か指令の途絶からの再開直後で、新しい指令を反映した G474 の位置がまだ返っていない（[下記](#再開直後に位置を待つ理由)） | `FeedbackStale` | — |
 | crane がビジョンでこのロボットを見失っている（`is_vision_available` = 0） | `VisionUnavailable` | — |
 | crane のビジョンがこのロボットを最後に捉えてから時間が経ちすぎた | `VisionStale` | 500 ms（G474 の定数と同じ。500 は動き、501 で止まる） |
 | 目標位置・現在位置が物理的にありえない値 | `InvalidCommand` | — |
