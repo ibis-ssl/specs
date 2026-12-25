@@ -55,7 +55,7 @@ OrionMainのUARTは現在の受信処理1か所で読み、検証後に診断配
 
 Mainが設定する[共通フィードバックの同期値](../common/feedback_packet.md#ヘッダ)で機種を判別する。CM4は長さ・同期・CRCを検証し、共通状態への変換と生データの無変更転送へ分岐する。
 
-メインPCの共通監視ツールは生フィードバックを購読しない。`robot-feedback-receiver`と`robot-feedback-viewer`はOrionMainと4WS Mainの生データを扱うデバッグツールであり、機体タイプを判別した後は共通のfeedback配置を使う。4WS MainのSPI通信は未実装である。共通状態パケット自体の意味を変える場合だけ、`version`を更新して共通監視ツールとcraneの受信処理を揃える。
+メインPCの共通監視ツールは生フィードバックを購読しない。`robot-feedback-receiver`と`robot-feedback-viewer`はOrionMainと4WS Mainの生データを扱うデバッグツールであり、機体タイプを判別した後は共通のfeedback配置を使う。共通状態パケット自体の意味を変える場合だけ、`version`を更新して共通監視ツールとcraneの受信処理を揃える。
 
 ## 通信と受信規則
 

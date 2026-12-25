@@ -25,13 +25,13 @@ Duck はボールとロボットの追跡結果を配信する。機体指令と
 | 機種 | 物理通信 | 状況・参照先 |
 |---|---|---|
 | Orion | UART | 現行実装。[CM4 通信の設定と受信・送信処理](../stm/orion_board_spec.md#cm4-との通信) |
-| Atlas | J13 UART | [機種別同期値の帰還](feedback_packet.md#ヘッダ)に対応。SPIは設計案 |
+| Atlas | J13 UARTまたは[J15 SPI2](atlas_spi.md) | [機種別同期値の帰還](feedback_packet.md#ヘッダ)に対応。 |
 
-OrionのUART指令は[CM4→Mainパケット](control_packet.md#cm4main-パケット72-バイト)に従う。4WSのSPI転送単位は[設計案](../proposals/control_modes.md)で扱う。Atlas の SPI の転送手順はこの文書群には未記載であり、現行の Orion 用 UART ブリッジの対応範囲とは区別する。
+OrionのUART指令は[CM4→Mainパケット](control_packet.md#cm4main-パケット72-バイト)に従う。Atlasは[専用バスの転送仕様](atlas_spi.md)に従う。
 
 ## Atlasの記載範囲
 
-Atlasの[責務と互換性](atlas_can.md)を参照。J13 UARTでは[手動操作と初期化キャリブレーション](control_packet.md#flags)を扱い、[停止判定](safety_stop.md)を適用する。通常AI走行とSPI転送は未対応。
+Atlasの[責務と互換性](atlas_can.md)を参照。J13 UARTとJ15 SPIでは[手動操作と初期化キャリブレーション](control_packet.md#flags)を扱い、[停止判定](safety_stop.md)を適用する。通常AI走行は未対応。
 
 ## Orion の機能構成
 

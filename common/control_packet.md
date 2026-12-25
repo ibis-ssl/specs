@@ -111,7 +111,7 @@ bit 6・7 は crane → SBC の拡張用に割り当てる。両者は独立で�
 
 ### Atlasの極座標手動操作
 
-対応する4WS MainのJ13 UARTで、SW7が0～2のときだけ使用する。GUI（50 Hz）またはcraneはMode 3またはMode 5 A1/A2をSBCへ送り、停止付きの準備指令から操作に移る。J13にはMode 3またはMode 5 A1が送られる。FLAGSはPAD_POLARと任意のFIELD_YAW・Vision有効bit、停止時のSTOP_EMERGENCYに限定する。キャリブレーション要求とは排他で、キックとドリブルは0。通常のAI指令ではPAD_POLARを0とし、位置制御経路でMode 3を生成するときもクリアする。
+対応する4WS MainのJ13 UARTまたはJ15 SPIで、SW7が0～2のときだけ使用する。GUI（50 Hz）またはcraneはMode 3またはMode 5 A1/A2をSBCへ送り、停止付きの準備指令から操作に移る。MainにはMode 3またはMode 5 A1が送られる。FLAGSはPAD_POLARと任意のFIELD_YAW・Vision有効bit、停止時のSTOP_EMERGENCYに限定する。キャリブレーション要求とは排他で、キックとドリブルは0。通常のAI指令ではPAD_POLARを0とし、位置制御経路でMode 3を生成するときもクリアする。
 
 速度は0～並進速度上限、方向は±π rad。速度上限0.01～5 m/s、加速度上限0.1～20 m/s²、角速度上限0.1～10 rad/sを既存フィールドで指定する。目標方位は反時計回りを正とする。送信側は停止付きの準備から操作終了まで同じFIELD_YAWを指定する。SBCからMainへもこのbitが転送される。
 
@@ -124,7 +124,7 @@ Vision有効bitは観測の有効性だけを表し、座標系を切り替え�
 
 ### Atlasの操舵初期化キャリブレーション
 
-対応する4WS MainのJ13 UART入力専用とする。送信側は機体別UDPのMode 3でFLAGSを `0x10`、速度を0（`0x7FFF`）、キックとドリブルを0とし、CHECK_COUNTERを更新しながら送る。UDP上はbyte 23、指令本体ではbyte 22のbit 4。Orion、位置制御から生成する指令、通常走行ではこのbitを0にする。CM4はMode 3をそのまま中継する。
+対応する4WS MainのJ13 UARTまたはJ15 SPI入力専用とする。送信側は機体別UDPのMode 3でFLAGSを `0x10`、速度を0（`0x7FFF`）、キックとドリブルを0とし、CHECK_COUNTERを更新しながら送る。UDP上はbyte 23、指令本体ではbyte 22のbit 4。Orion、位置制御から生成する指令、通常走行ではこのbitを0にする。CM4はMode 3をそのまま中継する。
 
 解除時はbit 4を下げ、停止付きの速度ゼロ指令を送る。非常停止を優先する。共通feedbackのCHECK_COUNTERは指令受理の反映であり、キャリブレーションの開始・完了を示さない。[キャリブレーションの担当](safety_stop.md#atlasの操舵初期化キャリブレーション)も参照。
 
@@ -199,7 +199,7 @@ crane の ROS メッセージ（`crane_msgs/msg/RobotCommand.msg`）の制御モ
 
 ## CM4→Main パケット（72 バイト）
 
-以下はOrionMain向けUARTフレームである。4WSのSPI転送単位は[設計案](../proposals/control_modes.md)で扱う。Orionの接続設定は [基板の対外仕様](../stm/orion_board_spec.md#cm4-との通信)を参照。
+UARTでは以下のフレームを送る。[AtlasのSPI2](atlas_spi.md)では転送の先頭に同じフレームを置く。Orionの接続設定は [基板の対外仕様](../stm/orion_board_spec.md#cm4-との通信)を参照。
 
 | byte | 内容 |
 |---|---|
@@ -230,4 +230,4 @@ crane の ROS メッセージ（`crane_msgs/msg/RobotCommand.msg`）の制御モ
 
 ## 拡張モードの適用範囲
 
-[mode 5～8の配置](control_modes.md)を定義する。SPI転送とボール基準制御の処理は[検討中](../proposals/control_modes.md)。現行のCM4が位置制御として処理するのはmode 4で、OrionMainへmode 3を生成する。未対応モードの拒否・安全停止は実装済みの保証ではない。
+[mode 5～8の配置](control_modes.md)を定義する。ボール基準制御の処理は[検討中](../proposals/control_modes.md)。現行のCM4が位置制御として処理するのはmode 4で、OrionMainへmode 3を生成する。未対応モードの拒否・安全停止は実装済みの保証ではない。
