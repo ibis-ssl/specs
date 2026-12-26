@@ -1,6 +1,6 @@
 # 走行制御の拡張パケット
 
-**実装待ち。** 以下はAIとSBCが実装する形式、受信条件、診断の配信を定める。craneとSBC（CM4・cm4_sim）の変更だけで実現する。経路追従の手順、Mainの帰還変更、BLDCの変更は[検討中](../proposals/motion_control_packets.md)。現行の帰還、停止要求、CANの意味は変更しない。
+AIとSBCの形式、受信条件、診断の配信を定める。機能ごとに[送受信側の対応版](../pc/crane_integration.md#対応版の確認)を確認して使う。craneとSBC（CM4・cm4_sim）の変更だけで実現する。経路追従の確認事項、Mainの帰還変更、BLDCの変更は[検討中](../proposals/motion_control_packets.md)。現行の帰還、停止要求、CANの意味は変更しない。
 
 ## 制御パケット
 

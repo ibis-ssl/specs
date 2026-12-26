@@ -1,10 +1,10 @@
 # 制御パケット
 
-AI（crane）から CM4 を経由して Main へ送る指令の形式と、各フィールドの意味をまとめる。コマンドの定義は Orion（4 輪オムニホイール）と Atlas（4 輪ステアリング）で共通である。
+AI（crane）から SBC を経由して Main へ送る指令の形式と、各フィールドの意味をまとめる。コマンドの定義は Orion（4 輪オムニホイール）と Atlas（4 輪ステアリング）で共通である。
 
-経路は `crane →(Wi-Fi UDP 65 B)→ CM4 →(機種別の物理通信)→ Main`。中身は 64 バイトの `RobotCommandSerializedV2` である。CM4 から送るパケットの配置は共通とし、物理通信方式と採用状況は [システム構成](system_overview.md)を参照。
+経路は `crane →(Wi-Fi UDP 65 B)→ SBC →(機種別の物理通信)→ Main`。中身は 64 バイトの `RobotCommandSerializedV2` である。SBC から送る72バイトの指令の配置は共通とし、物理通信方式と採用状況は [システム構成](system_overview.md)を参照。
 
-以下の G474 におけるフィールドの利用、受信処理、接続判定、フィードバックの説明は、`G474_Orion_main` で確認した Orion の実装を指す。UART の物理設定と `FWVR` / `FWUP` の受信処理も Orion の記録で、Atlas の操舵初期化キャリブレーションは[FLAGS](#flags)に従う。
+以下の G474 におけるフィールドの利用、受信処理、接続判定、フィードバックの説明は、`robots/orion/main` で確認した Orion の実装を指す。UART の物理設定と `FWVR` / `FWUP` の受信処理も Orion の記録で、Atlas の操舵初期化キャリブレーションは[FLAGS](#flags)に従う。
 
 ## 定義と実装の参照先
 
@@ -13,11 +13,12 @@ AI（crane）から CM4 を経由して Main へ送る指令の形式と、各�
 | 実装 | 主な参照先 |
 |---|---|
 | crane | `crane_sender/include/crane_sender/robot_packet.h` |
-| CM4 | `cm4/bridge/robot_packet.h`、`packet_codec.py` |
-| OrionMain | `Core/Inc/robot_packet.h` |
+| robotsのSBC | `shared/protocol/robot_packet.h`、`cm4/bridge/packet_codec.py` |
+| Atlas Main | `atlas/main/Application/Protocol/sbc_spi_packet.c`、`atlas/main/Application/App/app_sbc_spi.c` |
+| OrionMain | `orion/main/Core/Inc/robot_packet.h` |
 | framework | `src/simulator/ibis_protocol.h` |
 
-CM4の一致検査・ビルド・テストの実行方法は[CM4開発文書](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/development.md)に置く。他リポジトリの対応版を含む接続条件は[連携条件](../pc/crane_integration.md)を参照する。
+CM4の一致検査・ビルド・テストの実行方法は[CM4開発文書](https://github.com/ibis-ssl/robots/blob/main/doc/development.md)に置く。他リポジトリの対応版を含む接続条件は[連携条件](../pc/crane_integration.md)を参照する。
 
 ## 機体別の制御パケット（65 バイト）
 
@@ -111,7 +112,7 @@ bit 6・7 は crane → SBC の拡張用に割り当てる。両者は独立で�
 
 ### Atlasの極座標手動操作
 
-対応する4WS MainのJ13 UARTまたはJ15 SPIで、SW7が0～2のときだけ使用する。GUI（50 Hz）またはcraneはMode 3またはMode 5 A1/A2をSBCへ送り、停止付きの準備指令から操作に移る。MainにはMode 3またはMode 5 A1が送られる。FLAGSはPAD_POLARと任意のFIELD_YAW・Vision有効bit、チップ要求時のENABLE_CHIP、停止時のSTOP_EMERGENCYに限定する。キャリブレーション要求とは排他にする。通常のAI指令ではPAD_POLARを0とし、位置制御経路でMode 3を生成するときもクリアする。
+対応する4WS MainのJ15 SPI2で、SW7が0～2のときだけ使用する。GUI（50 Hz）またはcraneはMode 3またはMode 5 A1/A2をSBCへ送り、停止付きの準備指令から操作に移る。MainにはMode 3またはMode 5 A1が送られる。FLAGSはPAD_POLARと任意のFIELD_YAW・Vision有効bit、チップ要求時のENABLE_CHIP、停止時のSTOP_EMERGENCYに限定する。キャリブレーション要求とは排他にする。通常のAI指令ではPAD_POLARを0とし、位置制御経路でMode 3を生成するときもクリアする。
 
 手動操作中の補機は次の形式で要求する。操作しない項目は0にする。バイト位置は64バイトの指令本体を基準とする。
 
@@ -131,7 +132,7 @@ Vision有効bitは観測の有効性だけを表し、座標系を切り替え�
 
 ### Atlasの操舵初期化キャリブレーション
 
-対応する4WS MainのJ13 UARTまたはJ15 SPI入力専用とする。送信側は機体別UDPのMode 3でFLAGSを `0x10`、速度を0（`0x7FFF`）、キックとドリブルを0とし、CHECK_COUNTERを更新しながら送る。UDP上はbyte 23、指令本体ではbyte 22のbit 4。Orion、位置制御から生成する指令、通常走行ではこのbitを0にする。CM4はMode 3をそのまま中継する。
+対応する4WS MainのJ15 SPI2入力専用とする。送信側は機体別UDPのMode 3でFLAGSを `0x10`、速度を0（`0x7FFF`）、キックとドリブルを0とし、CHECK_COUNTERを更新しながら送る。UDP上はbyte 23、指令本体ではbyte 22のbit 4。Orion、位置制御から生成する指令、通常走行ではこのbitを0にする。Cubie A7ZはMode 3をそのまま中継する。
 
 解除時はbit 4を下げ、停止付きの速度ゼロ指令を送る。非常停止を優先する。共通feedbackのCHECK_COUNTERは指令受理の反映であり、キャリブレーションの開始・完了を示さない。[キャリブレーションの担当](safety_stop.md#atlasの操舵初期化キャリブレーション)も参照。
 
@@ -140,7 +141,7 @@ Vision有効bitは観測の有効性だけを表し、座標系を切り替え�
 - 「float, range `R`」のフィールドは `convertFloatToTwoByte(value, R)` で 2 バイトにする。計算は `(uint16_t)(32767.f * (value / R) + 32767.f)` で、上位バイトが先。
   - range `32.767` の量子化幅は約 1 mm（1 mm/s）、range `M_PI` は約 0.0001 rad。
   - **丸めずに切り捨てる。** `roundf()` を足すと crane と 1 LSB ずれ、レイアウト検査テストで検出される。
-  - 範囲外の値は ±range にクランプする。crane は `std::cout` に警告を出す。CM4側の診断表示と制御計算は[実装文書](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/position_control.md)を参照する。
+  - 範囲外の値は ±range にクランプする。crane は `std::cout` に警告を出す。CM4側の診断表示と制御計算は[実装文書](https://github.com/ibis-ssl/robots/blob/main/doc/position_control.md)を参照する。
 - `kick_power` と `dribble_power` は `value * 20` を 1 バイトに入れる。
 - `latency_time_ms` と `elapsed_time_ms_since_last_vision` は素の `uint16_t`。crane は 65535 で飽和させてから入れる。
 
@@ -151,7 +152,7 @@ range 付きの 2 バイトのフィールドをゼロ埋めすると、`0.0` �
 - `bytearray(64)` のままのテストパケットは、すべてのフィールドが `-32.767` になる。使わないフィールドも `0.0` を明示的に符号化して埋めること。
 - byte 18..21 は素の `uint16` なので、ゼロ埋めすると正しく `0` になる。同じパケットに 2 種類の符号化が混在している点に注意する。
 - テストでは FLAGS の bit0 を立てること。立て忘れるとロボットは動かない。
-- CM4の位置制御は異常な目標・現在位置で停止する（[位置制御](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/position_control.md)）。
+- CM4の位置制御は異常な目標・現在位置で停止する（[位置制御](https://github.com/ibis-ssl/robots/blob/main/doc/position_control.md)）。
 
 ## 各フィールドの使われ方
 
@@ -159,7 +160,7 @@ range 付きの 2 バイトのフィールドをゼロ埋めすると、`0.0` �
 
 - **`VISION_GLOBAL_*`**：遅延が大きく不安定なので、参照するときは注意する。旋回中は特に角度が当てにならない。G474 はこの値をオドメトリと融合して位置を推定する。CM4 は実機ではこの値を書き換えずに素通しする（CM4 の推定値を書き戻すと自己帰還になるため）。crane は Tracker の推定値を**外挿せずに**入れる。crane が内部で位置を外挿する場合も、その値をこのフィールドに入れない。Main が次項の補償時間で同じ遅延を補っているので、外挿した位置を送ると補償が二重になる。[経路](motion_control_packets.md#経路の意味)の頂点 0 も同じく外挿しない値とする。
 - **`IS_VISION_AVAILABLE`**：見えていない状態が続いたら、暴走を防ぐためにロボット側でも走行出力を止める。一瞬見失うだけなら、ロボット側のオドメトリを使って安全を保ちつつ動ける。停止条件は [停止判定](safety_stop.md#g474-の走行停止条件) を参照。
-- **`ACCELERATION_LIMIT`**：機体に期待する並進加速度の上限。機体側がこれより高い加速度を使うことは許される。Main内部の採用範囲と補正は[速度制御の実装](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/hw_control.md#加速度制限)で管理する。
+- **`ACCELERATION_LIMIT`**：機体に期待する並進加速度の上限。機体側がこれより高い加速度を使うことは許される。Main内部の採用範囲と補正は[速度制御の実装](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/hw_control.md#加速度制限)で管理する。
 - **`LINEAR_VELOCITY_LIMIT`**：G474 は使っていない。CM4 の位置制御器は出力速度の上限として使う（[次節](#linear_velocity_limit--0-の扱い)）。
 - **`ANGULAR_VELOCITY_LIMIT`**：G474 は角度制御が作る目標角速度をこの値で制限する。ボールを保持していてゆっくり回りたいときに下げたり、不要に旋回させたくないときに 0 にしたりする。
 - **`LATENCY_TIME_MS` / `ELAPSED_TIME_MS_SINCE_LAST_VISION`**：G474 は、受け取った座標から現在位置を推定する補償時間を `latency_time_ms + elapsed_time_ms_since_last_vision + ai_cmd_delta_time` として計算する（`odom.c` の `inntegOdomUpdate()`）。最後の項は、`check_counter` の変化を G474 が最後に検出してからの経過時間。前の 2 項は足し合わされるので、同じ遅延を二重に数えないよう、AI 側で基準時刻を揃える必要がある。`LATENCY_TIME_MS` は送った `VISION_GLOBAL_*` の観測の遅延を表し、プランナー内部の外挿によって意味を変えない。
@@ -216,7 +217,7 @@ UARTでは以下のフレームを送る。[AtlasのSPI2](atlas_spi.md)では転
 | `71` | チェックサム：byte 0..70 の総和 `& 0xFF` |
 
 - Orion の UART の送信時間と占有率は [UART 占有率](../stm/orion_uart_cm4.md#uart-占有率)を参照。
-- ローカルカメラ値はCM4内で扱い、このUARTフレームには含めない。CM4内の受信処理は[カメラ実装](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/camera.md)を参照。
+- ローカルカメラ値はCM4内で扱い、このUARTフレームには含めない。CM4内の受信処理は[カメラ実装](https://github.com/ibis-ssl/robots/blob/main/doc/camera.md)を参照。
 - Orion では、byte 1..4 が `FWVR` または `FWUP` のフレームは、制御指令ではなくファームウェアのバージョン照会・更新要求として扱われる（[MCU ファームウェア更新](firmware_update.md)）。
 
 ## CHECK_COUNTER

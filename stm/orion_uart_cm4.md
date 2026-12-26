@@ -12,4 +12,4 @@ OrionMainとCM4の対外仕様を扱う。物理設定は[基板の対外仕様]
 
 ## Main内部の参照先
 
-FIFO受信・DMA送信・レジスタ競合防止・診断・デバッグ操作は[MainのUART実装](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/uart_cm4.md)で管理する。byte 64..70を旧カメラ情報として読むMainの残存処理と影響も同文書で追跡する。共通契約は同領域を未定義・ゼロ送信とし、旧経路の互換性を保証しない。
+FIFO受信・DMA送信・レジスタ競合防止・診断・デバッグ操作は[MainのUART実装](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/uart_cm4.md)で管理する。byte 64..70を旧カメラ情報として読むMainの残存処理と影響も同文書で追跡する。共通契約は同領域を未定義・ゼロ送信とし、旧経路の互換性を保証しない。

@@ -13,12 +13,12 @@ craneが制御に使う位置・グローバル速度・ボール検出・yawと
 ```mermaid
 flowchart LR
     orion_main["OrionMain<br/>UARTフィードバック"]
-    ws["4WS Main<br/>J13 UART feedback"]
+    ws["4WS Main<br/>J15 SPI2 feedback"]
 
     subgraph cm4["CM4"]
         hw["機体設定<br/>ローカルカメラ搭載有無"]
         orion_adapter["UART受信（OrionMain）"]
-        ws_adapter["UART受信（4WS）"]
+        ws_adapter["SPI2受信（4WS）"]
         decode["共通feedbackデコーダ<br/>128B・同期・CRCを検証"]
         raw_type["機種別同期値を維持"]
         common["共通状態<br/>位置・グローバル速度・yaw・ボールセンサ・status<br/>値の単位を統一"]
@@ -43,7 +43,7 @@ flowchart LR
 
 ローカルカメラのボール検出はCM4内部のmode 7・8制御で使う別入力である。このパケットの`ball_detect`は**機体のボールセンサ**を表し、カメラの検出結果とは混ぜない。
 `hardware_flags`のカメラ搭載ビットはハードウェア構成を表し、カメラの稼働状態やボール検出状態では変化しない。
-OrionMainのUARTは現在の受信処理1か所で読み、検証後に診断配信と共通状態への変換を分岐させる。4WSのJ13 UARTにも同じfeedbackデコーダを使う。
+OrionMainのUARTは現在の受信処理1か所で読み、検証後に診断配信と共通状態への変換を分岐させる。4WSのJ15 SPI2にも同じfeedbackデコーダを使う。
 
 ## CM4からの送信系統とPCツール
 
@@ -108,7 +108,7 @@ OrionMain受信アダプタでは、`vision_based_position_x/y`を位置、`glob
 | 変更内容 | 更新する範囲 |
 | --- | --- |
 | 共通feedback packetの配置や物理単位 | 両機種のMain送信処理、CM4の共通デコーダ、デバッグツールの共通デコーダ |
-| 4WSのJ13 UART転送手順 | SBCと4WS MainのUART送受信処理 |
+| 4WSのJ15 SPI2転送手順 | SBCと4WS MainのSPI2送受信処理 |
 | 共通パケットの意味・配置 | CM4の送信処理とcrane・メインPCの受信処理。`version`を更新する |
 
 craneの制御・監視とメインPCの共通監視ツールは共通パケットだけに依存させる。

@@ -1,7 +1,7 @@
 # Atlas：Main・ステア・電源の責務と互換性
 
 本書はシステムとしての責務、情報の意味、安全・互換性の制約を管理する。
-CAN ID表・payload・送信周期・バス割当・分割転送の詳細は[MainFWの通信設計](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/design/atlas_can.md)と[ID一覧](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/design/atlas_can_ids.csv)で一元管理する。
+CAN ID表・payload・送信周期・バス割当・分割転送の詳細は[MainFWの通信設計](https://github.com/ibis-ssl/robots/blob/main/atlas/main/doc/design/atlas_can.md)と[ID一覧](https://github.com/ibis-ssl/robots/blob/main/atlas/main/doc/design/atlas_can_ids.csv)で一元管理する。
 
 ## 構成と責務
 

@@ -4,11 +4,11 @@ MainからCM4、CM4からcrane・PCの生データデバッグツールへ渡す
 
 ## 送信元と経路
 
-OrionMain（STM32G474）または4WS Main（J13）のUARTから上位SBCへ送る。通信設定は[基板の対外仕様](../stm/orion_board_spec.md#cm4-との通信)、ネットワーク宛先は[システム構成](system_overview.md)を参照する。
+Orionは[MainのUART](../stm/orion_board_spec.md#cm4-との通信)、Atlasは[MainのJ15 SPI2](atlas_spi.md)で上位SBCへ送る。ネットワーク宛先は[システム構成](system_overview.md)を参照する。
 
 OrionMainは制御周期の中で目標125 Hzに間引いて送信する。デバッグ操作による一時停止、FW更新、UART送信中などで送信できない場合があるため、受信側は固定周期の到着を保証として使わず、[停止判定](safety_stop.md)に従って鮮度を判定する。
 
-CM4は検証済みフレームを、[購読](feedback_subscription.md)したcrane・ツールへのunicastとCM4内の位置制御用loopbackへ渡す。UARTの読み手とソケット構成は[CM4ブリッジ実装](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/bridge.md)に記載する。
+CM4は検証済みフレームを、[購読](feedback_subscription.md)したcrane・ツールへのunicastとCM4内の位置制御用loopbackへ渡す。UARTの読み手とソケット構成は[CM4ブリッジ実装](https://github.com/ibis-ssl/robots/blob/main/doc/bridge.md)に記載する。
 
 ## パケット仕様
 
@@ -111,16 +111,16 @@ OrionMainはステアを搭載しないため、各角度を0 radの符号化値
 byte 4..127はすべて上表のフィールドに割り当てます。
 FW更新ゲートウェイ動作中は通常のfeedback送信を停止します。更新プロトコルの応答と、独立した16バイトの`FWRP`応答フレームはこの128バイト配置に格納しません。更新の経路は[MCU更新](firmware_update.md)を参照してください。
 
-CM4のローカルカメラ情報は、このfeedbackパケットとは別の経路で受けます。形式は[CM4カメラ実装](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/camera.md)を参照してください。
+CM4のローカルカメラ情報は、このfeedbackパケットとは別の経路で受けます。形式は[CM4カメラ実装](https://github.com/ibis-ssl/robots/blob/main/doc/camera.md)を参照してください。
 
 
 ## Atlasの帰還値
 
 同期値が `AB EB` の場合に適用する。車輪別の配列は[Atlasの車輪番号と座標系](atlas_can.md#aiとsbcで使う車輪番号と座標系)に従う。
 
-| 項目 | J13で受け取る値と判定 |
+| 項目 | J15で受け取る値と判定 |
 |---|---|
-| `check_counter` | Mainで最後に受理されたJ13指令の番号。キャリブレーション完了や駆動許可を示さない |
+| `check_counter` | Mainで最後に受理されたJ15指令の番号。キャリブレーション完了や駆動許可を示さない |
 | `current_error_id`、`current_error_value` | 電源基板の異常情報。IDが0でも機体全体の正常や駆動許可は保証されない |
 | `motor_feedback_0`～`motor_feedback_3` | 符号付きローター回転数。未取得・期限切れはNaN |
 | `steering_angle` | 実操舵角。高速帰還が150 ms以上途絶、角度無効、初回または再接続後のキャリブレーション通知未受信、キャリブレーション中・未キャリブレーション・異常の軸は `0xFFFF`。連続した有効な高速角度があれば低速キャリブレーション通知の期限だけでは欠測にしない。4軸すべて有効でも駆動許可を示さない |
@@ -130,7 +130,7 @@ CM4のローカルカメラ情報は、このfeedbackパケットとは別の経
 | `temp_motor` | 現行のAtlasでは未取得のため0が格納される。AIとPCは欠測として扱う |
 | `temp_steering_motor` | 有効な正の温度が得られない場合も0が格納される。0から実測温度を判断しない |
 | IMUのyaw | Vision補正を含む方位角、度。無効時はNaN |
-| 推定位置、オドメトリ速度 | J13ではNaN。SBCで計算して無線とローカルの共通帰還に格納する。無効時はNaN |
+| 推定位置、オドメトリ速度 | J15ではNaN。SBCで計算して無線とローカルの共通帰還に格納する。無効時はNaN |
 
 以下の項目は現行のAtlasでは0で埋められる。AIとSBCでは対応する値を取得済みとして扱わない。
 
@@ -144,7 +144,7 @@ CM4のローカルカメラ情報は、このfeedbackパケットとは別の経
 
 ## Atlasの移動計測
 
-J13で128バイトの直前に40バイトを送る。多バイト数値は下位バイト先行。共通帰還と周期・エコーが一致しCRCが正しい場合だけ使う。無線にはこの40バイトを送らない。
+J15で128バイトの直前に40バイトを送る。多バイト数値は下位バイト先行。共通帰還と周期・エコーが一致しCRCが正しい場合だけ使う。無線にはこの40バイトを送らない。
 
 | byte | 内容 |
 |---|---|
@@ -158,7 +158,7 @@ J13で128バイトの直前に40バイトを送る。多バイト数値は下位
 | 34..35 | Mainで補正したジャイロZ角速度、int16、mrad/s。無効は−32768 |
 | 36..39 | Mainの方位からVision方位を引いた値、float、度。無効はNaN |
 
-共通帰還の36..51はMainでOrionと同じマウス積算位置と直近の更新差分を格納する。差分は毎秒換算しない。未取得・期限切れはNaN。SBCは実操舵角とカウント差から88..99の機体速度（前・左・反時計回り、m/s、m/s、rad/s）と120..127のフィールド速度（m/s）を求め、112..119にVision観測後の移動を補った位置（m）を格納する。基準方位はMainの補正済み方位を使う。連続性がない区間の速度と履歴が不足する位置はNaN。J13とSBC内の20..23は手動相対角を維持し、無線ではOrion同様にMain方位とVision方位の差（度）を格納する。SBCは変更後にCRCを再計算する。
+共通帰還の36..51はMainでOrionと同じマウス積算位置と直近の更新差分を格納する。差分は毎秒換算しない。未取得・期限切れはNaN。SBCは実操舵角とカウント差から88..99の機体速度（前・左・反時計回り、m/s、m/s、rad/s）と120..127のフィールド速度（m/s）を求め、112..119にVision観測後の移動を補った位置（m）を格納する。基準方位はMainの補正済み方位を使う。連続性がない区間の速度と履歴が不足する位置はNaN。J15とSBC内の20..23は手動相対角を維持し、無線ではOrion同様にMain方位とVision方位の差（度）を格納する。SBCは変更後にCRCを再計算する。
 
 SBCは駆動状態と同じUDP宛先に12バイトの診断を別送する。byte 0..5は AB F0、byte 3以降のCRC-8/ATM、版1、周期、指令エコー。6..7は4輪の転動速度ベクトルと推定剛体運動との差の二乗平均平方根（uint16、mm/s、無効65535）。8..11は手動相対角（float、度）。多バイトは下位バイト先行。共通帰還と周期・エコーを100 ms以内で照合する。診断は駆動許可には使わない。
 
@@ -176,8 +176,8 @@ simulator-cliもこの配置とCRCを生成する必要がある。CRCを定数�
 
 ## 実装と運用の参照先
 
-- CM4：`cm4/bridge/robot_feedback_packet.h`、`forward_robot_feedback.cpp`、`forward_ai_cmd_v2.cpp`。
+- SBC：`shared/protocol/robot_feedback_packet.h`、`shared/bridge/forward_robot_feedback.cpp`、`shared/bridge/forward_ai_cmd_v2.cpp`。
 - PC：`host/lib/feedback/packet.py`、`receiver.py`。
-- [受信・表示ツール](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/host_tools.md)
-- [非走行での確認手順](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/bridge.md)
-- [CM4共通状態パケット案（未実装）](../proposals/cm4_status_packet.md)
+- [受信・表示ツール](https://github.com/ibis-ssl/robots/blob/main/doc/host_tools.md)
+- [非走行での確認手順](https://github.com/ibis-ssl/robots/blob/main/doc/bridge.md)
+- [共通状態パケット（実装待ち）](cm4_status_packet.md)

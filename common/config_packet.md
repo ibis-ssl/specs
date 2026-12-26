@@ -1,8 +1,8 @@
 # 位置制御設定パケット（UDP 12350）
 
-以下は稼働中のversion 2の契約である。[version 3の拡張仕様](motion_control_packets.md)は実装待ち。
+ここではversion 2（28バイト）を定義する。[version 3（40バイト）](motion_control_packets.md#位置制御設定version-3)を使う場合は、対象の全受信機が対応していることを確認する。
 
-CM4 の位置制御ゲインを、crane から稼働中に変更するためのパケット。外部から設定できる項目と値の範囲をこの文書で定義する。制御則と既定値は[CM4位置制御](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/position_control.md)を参照する。CM4 を再起動する必要はない。
+CM4 の位置制御ゲインを、crane から稼働中に変更するためのパケット。外部から設定できる項目と値の範囲をこの文書で定義する。制御則と既定値は[CM4位置制御](https://github.com/ibis-ssl/robots/blob/main/doc/position_control.md)を参照する。CM4 を再起動する必要はない。
 
 これは CM4 が処理する設定で、Orion と Atlas の STM 側のハードウェアや車輪制御を指定するものではない。以下の G474 に関する実装説明は Orion を指す。
 
@@ -10,7 +10,7 @@ CM4 の位置制御ゲインを、crane から稼働中に変更するための�
 
 ## 形式
 
-通信契約の正本はこの文書で、CM4の実装は`cm4/bridge/config_packet.h`にある。送信側は対象機体の `192.168.20.(100 + N):12350` へユニキャストで送る。複数の機体に同じ設定を適用するときは、各機体へ個別に送る。
+通信契約の正本はこの文書で、CM4の実装は`shared/bridge/config_packet.h`にある。送信側は対象機体の `192.168.20.(100 + N):12350` へユニキャストで送る。複数の機体に同じ設定を適用するときは、各機体へ個別に送る。
 
 | byte | 内容 |
 |---|---|
@@ -52,4 +52,4 @@ CM4 の位置制御ゲインを、crane から稼働中に変更するための�
 - 設定が届かなくなっても最後の値を保持する。ゲインは安全のための信号ではないので、届かないからといって既定値に戻すとかえって挙動が飛ぶ。
 - crane は同じ値を定期的に送ってよい（現状は最大 1 秒に 1 回）。CM4 は値が変わったときだけログに出す。
 - 変更できるのは上表の5項目だけである。停止タイムアウト、ビジョン鮮度閾値、I項速度上限はこのパケットに含めない。
-- CM4内の適用処理とsimでの機体別設定の方法は[CM4位置制御](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/position_control.md)と[sim運用](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/simulation.md)を参照する。
+- CM4内の適用処理とsimでの機体別設定の方法は[CM4位置制御](https://github.com/ibis-ssl/robots/blob/main/doc/position_control.md)と[sim運用](https://github.com/ibis-ssl/robots/blob/main/doc/simulation.md)を参照する。

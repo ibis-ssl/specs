@@ -1,6 +1,6 @@
 # シミュレーション連携
 
-Orionのcrane・CM4相当プロセス・frameworkのsimulator-cliを接続する契約を定義する。4WSの物理モデルや操舵制御の対応を示すものではない。CM4相当プロセスのビルド、CLI、劣化注入、診断は[Orion_CM4の運用文書](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/simulation.md)を参照する。
+Orionのcrane・CM4相当プロセス・frameworkのsimulator-cliを接続する契約を定義する。4WSの物理モデルや操舵制御の対応を示すものではない。CM4相当プロセスのビルド、CLI、劣化注入、診断は[robotsの運用文書](https://github.com/ibis-ssl/robots/blob/main/doc/simulation.md)を参照する。
 
 ## 経路とパケット
 
@@ -27,7 +27,7 @@ craneからCM4相当への入力は[制御パケット](../common/control_packet
 | crane → CM4相当（購読） | `127.0.0.1:(12360 + ID)`、担当IDごとに受信。[購読パケット](../common/feedback_subscription.md)。実機と同じ6 B |
 | CM4相当 → crane | 購読パケットの送信元`ip:port`（craneは`(50900 + ID)`）へunicast。[実機と共通](../common/feedback_subscription.md) |
 | crane → Duck（制御指令束） | 実機と同じ`224.5.20.120:50500`。[実装待ち](../common/control_packet.md#duck向けの制御指令束実装待ち) |
-| CM4相当 → crane（診断） | 実機と同じ機体別multicast `224.5.20.(100 + ID):(50300 + ID)`。[実装待ち](../common/motion_control_packets.md#cm4-診断パケット) |
+| CM4相当 → crane（診断） | 実機と同じ機体別multicast `224.5.20.(100 + ID):(50300 + ID)`。[診断の受信条件](../common/motion_control_packets.md#cm4-診断パケット) |
 
 同一ホストではcraneとCM4相当のポートが衝突するため、simのcraneは受信ポート基準を実機の`50100`から`50900`へ移す（`(50900 + ID)`）。simulator-cliからのunicast（`127.0.0.1:(50100 + ID)`）はCM4相当だけが受け、craneは購読パケットを送ったソケットで再配信を受ける。`SO_REUSEPORT`で同じ受信口を共有すると配送先が分かれ、制御に必要なfeedbackを片方が受け取れなくなる。
 

@@ -27,7 +27,7 @@ STM32 の System Memory bootloader、BOOT0 による ROM boot、ハードウェ�
 
 イメージとmetadataを検証してから有効なスロットを起動する。PENDINGを起動するたびに試行回数を記録し、3回確定できなかった場合は、もう一方の有効なCONFIRMEDスロットへ戻す。起動できるスロットがなければ通常制御を開始せず停止する。
 
-検証・スロット選択・CPU状態の引継ぎ・安全IOの実装は[Mainブートローダー実装](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/bootloader.md)で管理する。
+検証・スロット選択・CPU状態の引継ぎ・安全IOの実装は[Mainブートローダー実装](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/bootloader.md)で管理する。
 
 ## UART 更新（OFW1）
 
@@ -48,4 +48,4 @@ CM4 側のツールは `cm4/firmware/main_ab_updater.py`。
 
 ## 開発・導入手順
 
-ビルド、初回導入、ST-Linkによる復旧・書込み、WRPの運用は[Main側の導入手順](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/bootloader.md)を参照する。CM4からの更新は[MCU更新](../common/firmware_update.md)の給電順序と更新契約に従う。
+ビルド、初回導入、ST-Linkによる復旧・書込み、WRPの運用は[Main側の導入手順](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/bootloader.md)を参照する。CM4からの更新は[MCU更新](../common/firmware_update.md)の給電順序と更新契約に従う。

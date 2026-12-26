@@ -17,17 +17,17 @@ AI（crane）・トラッカー（Duck）・CM4・Main・PC・シミュレータ
 | [Orion CAN](common/orion_can.md) | MainとCANノードの通信・ID・バス割当 |
 | [Atlasの責務・互換設計](common/atlas_can.md) | Main・ステア・電源の役割、キャリブレーション情報の提供、安全・互換性。CAN詳細はMainFWへ参照 |
 | [走行制御の分担](common/motion_control.md) | Orionの基本経路、craneとSBCの責務、加減速の値の関係（実装待ち） |
-| [走行制御の拡張パケット](common/motion_control_packets.md) | 実装待ち。送信連番、経路、設定v3、診断の配置と配信 |
-| [拡張制御モード](common/control_modes.md) | mode 5～8の配置とAtlasの極座標手動走行（Mode 5 A1） |
+| [走行制御の拡張パケット](common/motion_control_packets.md) | 送信連番、経路、設定v3、診断の配置と配信。対応版を確認して使う |
+| [拡張制御モード](common/control_modes.md) | mode 5～8の配置とAtlasの極座標手動走行（Mode 5 A1/A2） |
 | [共通状態パケット](common/cm4_status_packet.md) | 実装待ち。SBCからAI・監視PCへの変換済み帰還 |
-| [AtlasのSPI・UART更新](common/atlas_firmware_update.md) | Mainと2台のステア、電源の転送・照合・起動条件 |
+| [AtlasのSPI更新](common/atlas_firmware_update.md) | Mainと2台のステア、Sub、電源の転送・照合・起動条件 |
 | [MCU更新](common/firmware_update.md) | CM4・Main・CANノード間の更新契約と給電条件 |
 | [AI連携](pc/crane_integration.md) | 送受信側の適合条件と対応版の確認 |
 | [トラッカー連携](pc/duck_integration.md) | SSL-Vision → Duck → crane の形式・単位・配信元の選択 |
 | [公式試合ログと機体フィードバックログ](pc/match_feedback_log.md) | 公式ログ単独の配布、日時ファイル名での帰還ログの対応付け、受信時刻での同期（実装待ち） |
 | [シミュレーション連携](pc/simulation.md) | crane・CM4相当・simulator-cli間の接続契約 |
 
-OrionはCM4とOrionMainのUART、AtlasはSBCと4WS MainのJ13 UARTを使用する。正式仕様のうち「実装待ち」は対応版の確認前に有効にしない。未確定の方式や数値は[検討事項](proposals/README.md)に置く。
+OrionはCM4とOrionMainのUART、AtlasはCubie A7Zと4WS Mainの[J15 SPI2](common/atlas_spi.md)を使用する。正式仕様のうち「実装待ち」は対応版の確認前に有効にしない。未確定の方式や数値は[検討事項](proposals/README.md)に置く。
 
 ## 試算
 
@@ -37,10 +37,10 @@ OrionはCM4とOrionMainのUART、AtlasはSBCと4WS MainのJ13 UARTを使用す�
 
 | 担当repo | 管理する内容 |
 |---|---|
-| [Orion_CM4](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/overview.md) | CM4のプロセス・制御計算・カメラ・ビルド・設定・ホストツール・フリート管理 |
-| [G474_Orion_main](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/overview.md) | Main内の制御演算・起動処理・ビルド・書込み・診断 |
-| [4WS_MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/overview.md) | 4WS Mainの実装状況・CAN互換範囲・内部ドライバ・検証結果。J13で手動操作・初期化キャリブレーションに対応 |
-| [4WS_G474_Controller](https://github.com/ibis-ssl/4WS_G474_Controller/blob/dev/dual_board/doc/overview.md) | DualDCMotorDriver_V4の2ステアFW・設定保持・診断・検証。2軸版はdev/dual_board |
+| [robots](https://github.com/ibis-ssl/robots/blob/main/doc/overview.md) | CM4のプロセス・制御計算・カメラ・ビルド・設定・ホストツール・フリート管理 |
+| [Orion Main](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/overview.md) | Main内の制御演算・起動処理・ビルド・書込み・診断 |
+| [Atlas Main](https://github.com/ibis-ssl/robots/blob/main/atlas/main/doc/overview.md) | 4WS Mainの実装状況・CAN互換範囲・内部ドライバ・検証結果。J15で手動操作・初期化キャリブレーションに対応 |
+| [Atlas ステア](https://github.com/ibis-ssl/robots/blob/main/atlas/steer/doc/overview.md) | DualDCMotorDriver_V4の2ステアFW・設定保持・診断・検証 |
 | [crane](https://github.com/ibis-ssl/crane) | AI内の送受信実装・ROS設定・起動 |
 | [Duck](https://github.com/ibis-ssl/Duck) | 追跡処理の内部設計・起動・設定・録画と再生 |
 | framework | simulator-cliの実装・物理モデル・起動方法は担当repoで管理 |
@@ -57,8 +57,8 @@ OrionはCM4とOrionMainのUART、AtlasはSBCと4WS MainのJ13 UARTを使用す�
 
 ## 実装・操作の詳細
 
-- CM4：[ブリッジ](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/bridge.md)、[位置制御](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/position_control.md)、[カメラ](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/camera.md)、[ホストツール](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/host_tools.md)、[フリート管理](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/fleet.md)。
-- Main：[ハードウェア実装](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/board_spec.md)、[速度制御](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/hw_control.md)、[UART実装](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/uart_cm4.md)、[導入手順](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/bootloader.md)、[診断](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/diagnostics.md)。
+- CM4：[ブリッジ](https://github.com/ibis-ssl/robots/blob/main/doc/bridge.md)、[位置制御](https://github.com/ibis-ssl/robots/blob/main/doc/position_control.md)、[カメラ](https://github.com/ibis-ssl/robots/blob/main/doc/camera.md)、[ホストツール](https://github.com/ibis-ssl/robots/blob/main/doc/host_tools.md)、[フリート管理](https://github.com/ibis-ssl/robots/blob/main/doc/fleet.md)。
+- Main：[ハードウェア実装](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/board_spec.md)、[速度制御](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/hw_control.md)、[UART実装](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/uart_cm4.md)、[導入手順](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/bootloader.md)、[診断](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/diagnostics.md)。
 
 ## 文書の参照方向と更新ルール
 
@@ -106,4 +106,4 @@ specsの目次・関連仕様本文 → 各実装repoの詳細・操作
 例えば「Mainが要求せずキャリブレーション情報を取得できる」はspecs、「約1秒周期でどのCAN IDへどう分割するか」はMainFW、「DMAやFlashの実装」は各基板FWが所有する。
 上位の起動・欠落判定に必要な取得期限はspecsへ、具体的な送信周期は接続仕様へ置く。
 既存のOrion CAN・ブートローダー等は電源互換の参照として維持する。今回のAtlasの分類変更を理由に既存Orionの詳細を一括削除しない。
-AtlasのCAN詳細は[MainFWの設計](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/design/atlas_can.md)を参照する。
+AtlasのCAN詳細は[MainFWの設計](https://github.com/ibis-ssl/robots/blob/main/atlas/main/doc/design/atlas_can.md)を参照する。
