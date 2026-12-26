@@ -47,7 +47,7 @@ Mainと左右BLDC・Sub・電源基板の通信の正本。対象はOrionの現�
 
 ## ペイロードの配置
 
-以下はOrionMainの送信・受信処理と4WS_MainFWの互換処理で照合した配置である。整数はlittle-endian、floatはIEEE 754 binary32のlittle-endianとする。角度の機体補正、輪の配置、受信値の有効性判定はこのバイト配置とは別に扱う。
+以下はOrion Mainの送信・受信処理とAtlas Mainの互換処理で照合した配置である。整数はlittle-endian、floatはIEEE 754 binary32のlittle-endianとする。角度の機体補正、輪の配置、受信値の有効性判定はこのバイト配置とは別に扱う。
 
 ### 電源指令
 
@@ -73,7 +73,7 @@ Mainと左右BLDC・Sub・電源基板の通信の正本。対象はOrionの現�
 | 0x241 | byte 0..1=マウスX int16、2..3=Y int16、4..5=品質 uint16 |
 | 0x500–503 | byte 0..3=モーターパラメーター応答 float |
 
-表にない末尾領域は、この照合では意味を定義していない。表の使用バイト数を各IDのDLCや送信周期の定義とみなさない。特に電源電圧のDLCは機器側との照合が必要で、4WS側の8バイト限定デコーダーを全機器の共通要件にしない。4WSの受信観測・破棄・非対応形式は[FWの対応状況](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/peripherals.md#can受信)で管理する。
+表にない末尾領域は、この照合では意味を定義していない。表の使用バイト数を各IDのDLCや送信周期の定義とみなさない。特に電源電圧のDLCは機器側との照合が必要で、4WS側の8バイト限定デコーダーを全機器の共通要件にしない。4WSの受信観測・破棄・非対応形式は[FWの対応状況](https://github.com/ibis-ssl/robots/blob/main/atlas/main/doc/peripherals.md#can受信)で管理する。
 
 ### 配置の照合範囲
 
@@ -83,4 +83,4 @@ OrionMainの`actuatorPower_ONOFF()`、`actuator_power_param()`、`resetPowerBoar
 
 更新用CANはデータID `0x480`～`0x4FF`、コマンドID `0x610`、応答ID `0x650 + node ID`を使う。各データフレームのimageデータは7バイトとする。chunk上限と再送条件は[MCU更新](firmware_update.md#can-ノードの更新main-ゲートウェイ)を参照する。FWバージョン照会は `0x611`。更新対象・ノード番号と給電順序は[MCU更新](firmware_update.md)を参照する。
 
-物理配線と回路図は未照合であり、バスの割当はMainの送受信実装から確認した論理構成である。FIFO実装とピン・割り込み設定は[Main内部のハードウェア実装](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/board_spec.md)を参照する。
+物理配線と回路図は未照合であり、バスの割当はMainの送受信実装から確認した論理構成である。FIFO実装とピン・割り込み設定は[Main内部のハードウェア実装](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/board_spec.md)を参照する。

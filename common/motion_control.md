@@ -11,7 +11,7 @@ craneは経路を計画し、障害物、味方機、ルール上の制約を考
 - 経路計画、障害物の扱い、ルール上の制約、味方機どうしの回避はcraneが担当する。SBCへ経路計画を移さない。障害物の位置の遅れは縮まらず、ルールの制約が二重管理になるためである。
 - SBCは外部カメラ（SSL-Vision）の検出を直接受けない。機体の観測位置はcraneが指令の`VISION_GLOBAL_*`で渡す。Wi-Fiのマルチキャストは受信がまとまって届きやすく、位置の遅れが増えるおそれがある（未測定）。
 - craneが遅延を補うために外挿した自機位置はcraneの内部だけで使う。指令へ入れる値は[制御パケット](control_packet.md#各フィールドの使われ方)に従う。
-- SBCの[位置制御則](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/position_control.md)は経路の有無で変えない。経路を使う場合も、位置制御の前段で目標点と通過速度を決める。
+- SBCの[位置制御則](https://github.com/ibis-ssl/robots/blob/main/doc/position_control.md)は経路の有無で変えない。経路を使う場合も、位置制御の前段で目標点と通過速度を決める。
 
 ## 拡張時の分担（実装待ち）
 

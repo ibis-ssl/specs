@@ -12,7 +12,7 @@ FIELD_YAWが1のとき、Mainは有効なVisionで方位を同期してから準
 
 ## Atlasの操舵初期化キャリブレーション
 
-[STEER_INIT](control_packet.md#atlasの操舵初期化キャリブレーション)はMainが監視する。初期化キャリブレーションの動作条件は[MainFW](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/atlas_bringup.md)と[ステアFW](https://github.com/ibis-ssl/4WS_G474_Controller/blob/dev/dual_board/doc/can_protocol.md)で管理する。
+[STEER_INIT](control_packet.md#atlasの操舵初期化キャリブレーション)はMainが監視する。初期化キャリブレーションの動作条件は[MainFW](https://github.com/ibis-ssl/robots/blob/main/atlas/main/doc/atlas_bringup.md)と[ステアFW](https://github.com/ibis-ssl/robots/blob/main/atlas/steer/doc/can_protocol.md)で管理する。
 
 ## Atlasのステア基板
 
@@ -55,7 +55,7 @@ sys->stop_flag || ai_cmd->stop_emergency || !ai_cmd->is_vision_available
 - `stop_emergency`：指令の停止フラグ。AI 接続がタイムアウトしたときも `resetAiCmdData()` によって true になる。
 - ビジョン：`is_vision_available` が偽、または最後に捉えてから 500 ms を超えたとき。500 ms は調整パラメータではなくファームウェアの定数。
 
-停止中の内部制御状態の扱いは[Mainの速度制御実装](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/hw_control.md#停止条件)で管理する。
+停止中の内部制御状態の扱いは[Mainの速度制御実装](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/hw_control.md#停止条件)で管理する。
 
 エラーが起きたときはメインモードを `MAIN_MODE_ERROR` にし、モータを止め、CAN でエラーを送り、手動で電源をリセットするまで待つ。
 
@@ -73,7 +73,7 @@ mode 4 を受けたとき、CM4 の `position_controller` は次のどれかで�
 | crane のビジョンがこのロボットを最後に捉えてから時間が経ちすぎた | `VisionStale` | 500 ms（G474 の定数と同じ。500 は動き、501 で止まる） |
 | 目標位置・現在位置が物理的にありえない値 | `InvalidCommand` | — |
 
-安全停止のときは `KICK_POWER` / `DRIBBLE_POWER` / `ENABLE_CHIP` も落とす。古いキック指令を撃ち続けないためである。判定は `position_controller` の中にあるので、実機のバイナリと `cm4_sim` が同じ経路を通る。詳細は [位置制御](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/position_control.md) を参照。
+安全停止のときは `KICK_POWER` / `DRIBBLE_POWER` / `ENABLE_CHIP` も落とす。古いキック指令を撃ち続けないためである。判定は `position_controller` の中にあるので、実機のバイナリと `cm4_sim` が同じ経路を通る。詳細は [位置制御](https://github.com/ibis-ssl/robots/blob/main/doc/position_control.md) を参照。
 
 ### 再開直後に位置を待つ理由
 

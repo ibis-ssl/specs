@@ -1,6 +1,6 @@
 # MCU ファームウェア更新
 
-この文書は Orion の Main と CAN ノードの更新手順・実装を記録する。CM4 から送る走行コマンドの共通定義とは別に、更新プロトコル、Flash 配置、ノード構成、給電条件は機種ごとに確認する。Atlas は [J13 経由の更新仕様](atlas_firmware_update.md)を参照する。
+この文書は Orion の Main と CAN ノードの更新手順・実装を記録する。CM4 から送る走行コマンドの共通定義とは別に、更新プロトコル、Flash 配置、ノード構成、給電条件は機種ごとに確認する。Atlas は [J15 SPI2 経由の更新仕様](atlas_firmware_update.md)を参照する。
 
 CM4 から、UART でつながった Main（STM32G474）を更新する。CAN 上の Sub、左右 BLDC、Power（STM32F303）は、Main をゲートウェイにして更新する。Main は A/B の 2 スロットを持ち、CAN ノードはアプリ領域が 1 つだけである。転送したデータと書込み結果は CRC32C で確認する。
 
@@ -31,7 +31,7 @@ CM4 から、UART でつながった Main（STM32G474）を更新する。CAN �
 
 ## CM4側の操作手順
 
-ツールの導入、サービスの停止・復帰、実行コマンドは[Orion_CM4のFW更新手順](https://github.com/ibis-ssl/Orion_CM4/blob/main/doc/firmware_update.md)を参照する。この文書は更新順序・プロトコル・機器間の条件を定義する。
+ツールの導入、サービスの停止・復帰、実行コマンドは[robotsのFW更新手順](https://github.com/ibis-ssl/robots/blob/main/doc/firmware_update.md)を参照する。この文書は更新順序・プロトコル・機器間の条件を定義する。
 
 ## 仕組み
 
@@ -84,4 +84,4 @@ Main の各スロットのイメージ先頭 `+0x400` には、`FWVR` magic と 
 2. Main は自身の両スロットを直接読み、[対象とノード](#対象とノード) に示す CAN ノードへ照会する。Power への照会は両バスに送る。
 3. 応答のないノードにだけ 40 ms 間隔で再照会し、250 ms 後に 6 対象の build ID と image CRC32C を 60 バイトの応答にまとめて CM4 へ返す。
 
-`fw_version_reader.py` は期待するバイナリを指定すると、実機の内容と比べた結果も表示する。Main のビルドスクリプトは、ビルドごとに Git hash と dirty 状態を `Script/Logs/Build/` に JSON で保存する（[Orion 概要](https://github.com/ibis-ssl/G474_Orion_main/blob/main/doc/overview.md)）。
+`fw_version_reader.py` は期待するバイナリを指定すると、実機の内容と比べた結果も表示する。Main のビルドスクリプトは、ビルドごとに Git hash と dirty 状態を `Script/Logs/Build/` に JSON で保存する（[Orion 概要](https://github.com/ibis-ssl/robots/blob/main/orion/main/doc/overview.md)）。

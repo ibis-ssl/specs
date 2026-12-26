@@ -6,7 +6,7 @@
 
 | mode | 用途 | Orion | 4WS |
 |---|---|---|---|
-| 3 | 極座標速度目標 | 実装済み | J13の[手動操作](../common/control_packet.md#atlasの極座標手動操作)に対応。通常AI走行は未実装 |
+| 3 | 極座標速度目標 | 実装済み | J15の[手動操作](../common/control_packet.md#atlasの極座標手動操作)に対応。位置目標は[craneで変換](../pc/crane_integration.md#機種ごとの指令経路) |
 | 4 | 位置目標・終端速度 | CM4でmode 3に変換 | 未実装 |
 | 5 | 4WS | 対象外 | PAD_POLAR付きA1/A2は手動走行用。各輪速度形式は受信確認用 |
 | 6 | 各輪の駆動周速度 | 未実装 | 対象外 |
@@ -92,7 +92,7 @@ AUTOとREQUESTでは、静止が確認された後、可動範囲と他輪との
 
 各値は2バイトで上位バイトから格納する。`raw = uint16_t(32767 × (x / R) + 32767)`、`x = (raw - 32767) × R / 32767`とする。速度の`R`は`32.767 m/s`、操舵角の`R`は`10π rad`。`0x7FFF`は0、`0xFFFF`は未使用値として拒否する。範囲外の値は黙って飽和させず拒否する。[Atlasの車輪番号と座標系](atlas_can.md#aiとsbcで使う車輪番号と座標系)に従う。符号化範囲は機構上の可動範囲を保証しない。`STOP_EMERGENCY`は輪の目標より優先する。
 
-mode 5ではbyte 32..39も輪の目標であり、byte 38..39はモジュール3の操舵角である。位置目標や経路として扱わない。J13での対応範囲は[MainFWのUART実装](https://github.com/ibis-ssl/4WS_MainFW/blob/main/doc/cm4_uart.md)を参照。
+mode 5ではbyte 32..39も輪の目標であり、byte 38..39はモジュール3の操舵角である。位置目標や経路として扱わない。J15での対応範囲は[MainのSPI実装](https://github.com/ibis-ssl/robots/blob/main/atlas/main/doc/sbc_spi.md)を参照。
 
 ### OMNI_WHEEL_SPEED_TARGET_MODE (6)
 
